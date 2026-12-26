@@ -237,8 +237,13 @@ export default function App() {
     const created = await res.json();
     setDonors((prev) => [created, ...prev]);
     setDonorForm(EMPTY_DONOR);
+    setQuery("");
+    setGroup("ALL");
+    setDistrict("ALL");
+    setAvailableOnly(false);
     setShowDonorModal(false);
     notify("রক্তদাতার তথ্য সফলভাবে সংরক্ষিত হয়েছে!");
+    document.getElementById("donors")?.scrollIntoView({ behavior: "smooth" });
   }
 
   async function toggleDonor(id) {
@@ -349,15 +354,38 @@ export default function App() {
               </button>
             </div>
             <div className="stats-row">
-              <div className="stat-card">
+              <div
+                className="stat-card"
+                style={{ cursor: "pointer" }}
+                onClick={() => {
+                  setQuery("");
+                  setGroup("ALL");
+                  setDistrict("ALL");
+                  setAvailableOnly(false);
+                  document.getElementById("donors")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 <strong>{donors.length}</strong>
                 <span>মোট রক্তদাতা</span>
               </div>
-              <div className="stat-card">
+              <div
+                className="stat-card"
+                style={{ cursor: "pointer" }}
+                onClick={() => {
+                  setAvailableOnly(true);
+                  document.getElementById("donors")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 <strong>{donors.filter((d) => d.available).length}</strong>
                 <span>এখন প্রস্তুত</span>
               </div>
-              <div className="stat-card">
+              <div
+                className="stat-card"
+                style={{ cursor: "pointer" }}
+                onClick={() => {
+                  document.getElementById("requests")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 <strong>{requests.length}</strong>
                 <span>জরুরি অনুরোধ</span>
               </div>
