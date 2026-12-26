@@ -59,34 +59,4 @@ if (!donorCols.includes("weight")) db.exec("ALTER TABLE donors ADD COLUMN weight
 if (!donorCols.includes("upazila")) db.exec("ALTER TABLE donors ADD COLUMN upazila TEXT DEFAULT ''");
 if (!donorCols.includes("alt_phone")) db.exec("ALTER TABLE donors ADD COLUMN alt_phone TEXT DEFAULT ''");
 
-const donorCount = db.prepare("SELECT COUNT(*) AS count FROM donors").get().count;
-if (donorCount === 0) {
-  const insertDonor = db.prepare(`
-    INSERT INTO donors (name, blood_group, phone, district, address, last_date, available, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  insertDonor.run("রাফিউজ্জামান রাব্বি", "O+", "01711000111", "ঢাকা", "ধানমন্ডি ২৭, ঢাকা ১২০৯", "2026-08-10", 1, "ঢাকা মেডিকেল ও আশেপাশের এলাকায় যেতে পারব।");
-  insertDonor.run("নুসরাত জাহান", "A+", "01811000222", "চট্টগ্রাম", "জিইসি মোড়, নাসিরাবাদ, চট্টগ্রাম", "2026-07-15", 1, "কল করার আগে এসএমএস দিলে ভালো হয়।");
-  insertDonor.run("মাহমুদুল হাসান", "B+", "01911000333", "রাজশাহী", "সাহেব বাজার, বোয়ালিয়া, রাজশাহী", "2026-11-25", 0, "সম্প্রতি রক্ত দিয়েছি, ৩ মাস পর আবার প্রস্তুত থাকব।");
-  insertDonor.run("সাদিয়া ইসলাম", "AB-", "01611000444", "সিলেট", "জিন্দাবাজার, সিলেট ৩১০০", "", 1, "জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করুন।");
-  insertDonor.run("তানভীর আহমেদ", "O-", "01722000555", "ঢাকা", "মিরপুর ১০, ঢাকা ১২১৬", "2026-06-01", 1, "ইউনিভার্সাল ডোনার (O-) — যেকোনো জরুরি প্রয়োজনে কল করুন।");
-}
-
-const requestCount = db.prepare("SELECT COUNT(*) AS count FROM requests").get().count;
-if (requestCount === 0) {
-  db.prepare(`
-    INSERT INTO requests (patient, blood_group, bags, needed_date, hospital, district, phone, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    "করিম উদ্দিন (নমুনা)",
-    "O+",
-    2,
-    "2026-12-27",
-    "ঢাকা মেডিকেল কলেজ হাসপাতাল, ওয়ার্ড ২০৪",
-    "ঢাকা",
-    "01700000999",
-    "অপারেশনের জন্য জরুরি ভিত্তিতে রক্ত প্রয়োজন।"
-  );
-}
-
 export default db;
