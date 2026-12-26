@@ -812,3 +812,11 @@ body {
     width: 100%;
   }
 }
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(193, 18, 31, 0.18);
+  flex-shrink: 0;
+}

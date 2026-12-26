@@ -259,7 +259,7 @@ export default function App() {
       <header className="navbar">
         <div className="container nav-inner">
           <a href="#" className="brand">
-            <span className="brand-drop float-anim">🩸</span>
+            <img src="/favicon.svg" alt="রক্তদান লোগো" className="brand-logo float-anim" />
             <div>
               <span className="brand-name">রক্তদান</span>
               <span className="brand-tagline">এক ফোঁটা রক্ত, একটি জীবন</span>
