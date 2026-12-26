@@ -41,6 +41,18 @@ const EMPTY_REQUEST = {
 
 const TOKEN_KEY = "raktadaan_auth_token";
 
+function getDonationStatus(lastDate) {
+  if (!lastDate) return { eligible: true, daysAgo: null, nextDate: null };
+  const last = new Date(lastDate);
+  if (Number.isNaN(last.getTime())) return { eligible: true, daysAgo: null, nextDate: null };
+  const now = new Date();
+  const daysAgo = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+  const next = new Date(last);
+  next.setDate(next.getDate() + 90);
+  const nextDate = next.toISOString().slice(0, 10);
+  return { eligible: daysAgo >= 90, daysAgo, nextDate };
+}
+
 export default function App() {
   const [donors, setDonors] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -106,6 +118,24 @@ export default function App() {
     loadAll();
     restoreSession();
   }, []);
+
+  const eligibleReminders = useMemo(() => {
+    return donors.filter((d) => {
+      if (!d.last_date) return false;
+      const st = getDonationStatus(d.last_date);
+      return st.eligible;
+    });
+  }, [donors]);
+
+  useEffect(() => {
+    if (eligibleReminders.length === 0) return;
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("রক্তদান রিমাইন্ডার", {
+        body: `${eligibleReminders.length} জন রক্তদাতার ৩ মাস পূর্ণ হয়েছে—আবার রক্ত দিতে ইচ্ছুক কি না জিজ্ঞাসা করুন!`,
+        icon: "/favicon.svg",
+      });
+    }
+  }, [eligibleReminders.length]);
 
   const districts = useMemo(
     () => [...new Set(donors.map((d) => d.district).filter(Boolean))].sort(),
@@ -357,6 +387,23 @@ export default function App() {
 
       <section id="donors" className="section">
         <div className="container">
+          {eligibleReminders.length > 0 && (
+            <div className="reminder-banner fade-up">
+              <div>
+                <strong>🔔 ৩ মাস পূর্ণ হয়েছে!</strong>{" "}
+                {eligibleReminders.length} জন রক্তদাতা ({eligibleReminders.map((x) => x.name).slice(0, 3).join(", ")}) আবার রক্তদানের জন্য প্রস্তুত আছেন কি না জানতে পারেন।
+              </div>
+              {typeof Notification !== "undefined" && Notification.permission !== "granted" && (
+                <button
+                  className="btn btn-outline btn-sm"
+                  onClick={() => Notification.requestPermission().then(() => notify("ওয়েব নোটিফিকেশন চালু হয়েছে!"))}
+                >
+                  নোটিফিকেশন চালু করুন
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="section-header fade-up">
             <div>
               <h2>রক্তদাতাদের তালিকা</h2>
@@ -439,6 +486,18 @@ export default function App() {
                       </li>
                     )}
                     <li><strong>📅 সর্বশেষ রক্তদান:</strong> {d.last_date || "উল্লেখ নেই"}</li>
+                    {d.last_date && (() => {
+                      const st = getDonationStatus(d.last_date);
+                      return st.eligible ? (
+                        <li style={{ color: "#15803d", fontWeight: 600 }}>
+                          🔔 ৩ মাস পূর্ণ ({st.daysAgo} দিন) — আবার দিতে পারবেন!
+                        </li>
+                      ) : (
+                        <li style={{ color: "#b45309", fontWeight: 500 }}>
+                          ⏳ পরবর্তী সম্ভাব্য তারিখ: {st.nextDate} ({Math.max(0, 90 - st.daysAgo)} দিন বাকি)
+                        </li>
+                      );
+                    })()}
                     {d.note && <li><strong>📝 নোট:</strong> {d.note}</li>}
                   </ul>
                   <div className="card-actions">
