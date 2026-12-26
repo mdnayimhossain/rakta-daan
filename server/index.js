@@ -129,16 +129,42 @@ app.get("/api/donors", (req, res) => {
 });
 
 app.post("/api/donors", (req, res) => {
-  const { name, blood_group, phone, district, address, last_date = "", available = true, note = "" } = req.body;
+  const {
+    name,
+    blood_group,
+    phone,
+    alt_phone = "",
+    district,
+    upazila = "",
+    address,
+    age = null,
+    weight = null,
+    last_date = "",
+    available = true,
+    note = "",
+  } = req.body;
   if (!name || !blood_group || !phone || !district || !address) {
     return res.status(400).json({ error: "নাম, রক্তের গ্রুপ, ফোন, জেলা এবং ঠিকানা আবশ্যক।" });
   }
   const result = db
     .prepare(
-      `INSERT INTO donors (name, blood_group, phone, district, address, last_date, available, note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO donors (name, blood_group, phone, alt_phone, district, upazila, address, age, weight, last_date, available, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(name.trim(), blood_group, phone.trim(), district.trim(), address.trim(), last_date, available ? 1 : 0, note.trim());
+    .run(
+      name.trim(),
+      blood_group,
+      phone.trim(),
+      String(alt_phone).trim(),
+      district.trim(),
+      String(upazila).trim(),
+      address.trim(),
+      age ? Number(age) : null,
+      weight ? Number(weight) : null,
+      last_date,
+      available ? 1 : 0,
+      note.trim()
+    );
 
   const created = db.prepare("SELECT * FROM donors WHERE id = ?").get(result.lastInsertRowid);
   res.status(201).json({ ...created, available: Boolean(created.available) });

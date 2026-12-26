@@ -17,8 +17,12 @@ const EMPTY_DONOR = {
   name: "",
   blood_group: "",
   phone: "",
+  alt_phone: "",
   district: "",
+  upazila: "",
   address: "",
+  age: "",
+  weight: "",
   last_date: "",
   available: true,
   note: "",
@@ -423,8 +427,17 @@ export default function App() {
                   </div>
                   <ul className="info-list">
                     <li><strong>📞 ফোন:</strong> {d.phone}</li>
-                    <li><strong>📍 জেলা:</strong> {d.district}</li>
+                    {d.alt_phone && <li><strong>💬 বিকল্প / WhatsApp:</strong> {d.alt_phone}</li>}
+                    <li><strong>📍 জেলা:</strong> {d.district}{d.upazila ? `, ${d.upazila}` : ""}</li>
                     <li><strong>🏠 ঠিকানা:</strong> {d.address}</li>
+                    {(d.age || d.weight) && (
+                      <li>
+                        <strong>🩺 তথ্য:</strong>{" "}
+                        {d.age ? `বয়স ${d.age} বছর` : ""}
+                        {d.age && d.weight ? " • " : ""}
+                        {d.weight ? `ওজন ${d.weight} কেজি` : ""}
+                      </li>
+                    )}
                     <li><strong>📅 সর্বশেষ রক্তদান:</strong> {d.last_date || "উল্লেখ নেই"}</li>
                     {d.note && <li><strong>📝 নোট:</strong> {d.note}</li>}
                   </ul>
@@ -608,15 +621,31 @@ export default function App() {
               </div>
               <div className="field">
                 <label>ফোন নম্বর *</label>
-                <input className="input" required value={donorForm.phone} onChange={(e) => setDonorForm({ ...donorForm, phone: e.target.value })} />
+                <input className="input" required value={donorForm.phone} onChange={(e) => setDonorForm({ ...donorForm, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+              </div>
+              <div className="field">
+                <label>বিকল্প / WhatsApp নম্বর</label>
+                <input className="input" value={donorForm.alt_phone} onChange={(e) => setDonorForm({ ...donorForm, alt_phone: e.target.value })} placeholder="ঐচ্ছিক" />
               </div>
               <div className="field">
                 <label>জেলা *</label>
-                <input className="input" required value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value })} />
+                <input className="input" required value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value })} placeholder="যেমন: ঢাকা" />
+              </div>
+              <div className="field">
+                <label>থানা / উপজেলা</label>
+                <input className="input" value={donorForm.upazila} onChange={(e) => setDonorForm({ ...donorForm, upazila: e.target.value })} placeholder="যেমন: ধানমন্ডি" />
+              </div>
+              <div className="field">
+                <label>বয়স (বছর)</label>
+                <input type="number" min="18" max="65" className="input" value={donorForm.age} onChange={(e) => setDonorForm({ ...donorForm, age: e.target.value })} placeholder="১৮ - ৬০" />
+              </div>
+              <div className="field">
+                <label>ওজন (কেজি)</label>
+                <input type="number" min="40" max="200" className="input" value={donorForm.weight} onChange={(e) => setDonorForm({ ...donorForm, weight: e.target.value })} placeholder="৫০+" />
               </div>
               <div className="field full">
                 <label>পূর্ণ ঠিকানা / এলাকা *</label>
-                <input className="input" required value={donorForm.address} onChange={(e) => setDonorForm({ ...donorForm, address: e.target.value })} />
+                <input className="input" required value={donorForm.address} onChange={(e) => setDonorForm({ ...donorForm, address: e.target.value })} placeholder="বাড়ি/রোড, এলাকা" />
               </div>
               <div className="field">
                 <label>সর্বশেষ রক্তদানের তারিখ</label>

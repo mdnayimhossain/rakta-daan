@@ -52,6 +52,13 @@ db.exec(`
   );
 `);
 
+// Safe migrations for existing SQLite databases
+const donorCols = db.prepare("PRAGMA table_info(donors)").all().map((c) => c.name);
+if (!donorCols.includes("age")) db.exec("ALTER TABLE donors ADD COLUMN age INTEGER");
+if (!donorCols.includes("weight")) db.exec("ALTER TABLE donors ADD COLUMN weight INTEGER");
+if (!donorCols.includes("upazila")) db.exec("ALTER TABLE donors ADD COLUMN upazila TEXT DEFAULT ''");
+if (!donorCols.includes("alt_phone")) db.exec("ALTER TABLE donors ADD COLUMN alt_phone TEXT DEFAULT ''");
+
 const donorCount = db.prepare("SELECT COUNT(*) AS count FROM donors").get().count;
 if (donorCount === 0) {
   const insertDonor = db.prepare(`
