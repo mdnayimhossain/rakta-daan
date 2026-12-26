@@ -820,3 +820,79 @@ body {
   box-shadow: 0 4px 12px rgba(193, 18, 31, 0.18);
   flex-shrink: 0;
 }
+
+/* Modern Eye-Catching Background Upgrade */
+body {
+  background-color: #fff8f8;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(225, 29, 72, 0.08) 0px, transparent 48%),
+    radial-gradient(at 92% 8%, rgba(244, 63, 94, 0.09) 0px, transparent 45%),
+    radial-gradient(at 50% 60%, rgba(251, 113, 133, 0.06) 0px, transparent 55%),
+    radial-gradient(rgba(193, 18, 31, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(193, 18, 31, 0.1);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 25%, rgba(255, 42, 60, 0.14), transparent 42%),
+    radial-gradient(circle at 82% 20%, rgba(251, 113, 133, 0.18), transparent 40%),
+    linear-gradient(135deg, rgba(255, 241, 242, 0.92) 0%, rgba(255, 255, 255, 0.9) 55%, rgba(254, 226, 226, 0.85) 100%);
+  border-bottom: 1px solid rgba(193, 18, 31, 0.1);
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero::before {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  right: -60px;
+  background: rgba(225, 29, 72, 0.22);
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.hero::after {
+  width: 260px;
+  height: 260px;
+  bottom: -90px;
+  left: -40px;
+  background: rgba(251, 113, 133, 0.2);
+  animation: floatSlow 7.5s ease-in-out infinite reverse;
+}
+
+.hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-card,
+.stat-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(193, 18, 31, 0.09);
+}
+
+.section-alt {
+  background:
+    linear-gradient(180deg, rgba(255, 241, 242, 0.55) 0%, rgba(248, 250, 252, 0.85) 100%);
+}
