@@ -59,4 +59,23 @@ if (!donorCols.includes("weight")) db.exec("ALTER TABLE donors ADD COLUMN weight
 if (!donorCols.includes("upazila")) db.exec("ALTER TABLE donors ADD COLUMN upazila TEXT DEFAULT ''");
 if (!donorCols.includes("alt_phone")) db.exec("ALTER TABLE donors ADD COLUMN alt_phone TEXT DEFAULT ''");
 
+const nayimExists = db
+  .prepare("SELECT id FROM donors WHERE phone = ?")
+  .get("01642-470613");
+if (!nayimExists) {
+  db.prepare(`
+    INSERT INTO donors (name, blood_group, phone, district, upazila, address, available, note)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    "MD. Nayim Hossain",
+    "B+",
+    "01642-470613",
+    "Dhaka",
+    "Vatara",
+    "Jagonnathpur, Kuwait Mosque Road, Vatara, Dhaka-1229",
+    1,
+    "প্রতিষ্ঠাতা / রক্তদাতা — জরুরি প্রয়োজনে কল করুন।"
+  );
+}
+
 export default db;
