@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import crypto from "node:crypto";
 import db from "./db.js";
 
 const app = express();
@@ -8,8 +9,95 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const [salt, key] = stored.split(":");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return crypto.timingSafeEqual(Buffer.from(key, "hex"), Buffer.from(hash, "hex"));
+}
+
+function getUserFromRequest(req) {
+  const auth = req.headers.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!token) return null;
+  const row = db
+    .prepare(
+      `SELECT u.id, u.name, u.phone, u.blood_group, u.district, s.token
+       FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token = ?`
+    )
+    .get(token);
+  return row || null;
+}
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+// Auth API
+app.post("/api/auth/signup", (req, res) => {
+  const { name, phone, blood_group, district, password } = req.body;
+  if (!name || !phone || !blood_group || !district || !password) {
+    return res.status(400).json({ error: "সকল তথ্য পূরণ করুন।" });
+  }
+  if (String(password).length < 6) {
+    return res.status(400).json({ error: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" });
+  }
+  const cleanPhone = String(phone).trim();
+  const exists = db.prepare("SELECT id FROM users WHERE phone = ?").get(cleanPhone);
+  if (exists) {
+    return res.status(409).json({ error: "এই ফোন নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা আছে।" });
+  }
+  const password_hash = hashPassword(String(password));
+  const result = db
+    .prepare("INSERT INTO users (name, phone, blood_group, district, password_hash) VALUES (?, ?, ?, ?, ?)")
+    .run(name.trim(), cleanPhone, blood_group, district.trim(), password_hash);
+
+  const token = crypto.randomBytes(24).toString("hex");
+  db.prepare("INSERT INTO sessions (token, user_id) VALUES (?, ?)").run(token, result.lastInsertRowid);
+
+  res.status(201).json({
+    token,
+    user: { id: Number(result.lastInsertRowid), name: name.trim(), phone: cleanPhone, blood_group, district: district.trim() },
+  });
+});
+
+app.post("/api/auth/login", (req, res) => {
+  const { phone, password } = req.body;
+  if (!phone || !password) {
+    return res.status(400).json({ error: "ফোন নম্বর এবং পাসওয়ার্ড দিন।" });
+  }
+  const user = db.prepare("SELECT * FROM users WHERE phone = ?").get(String(phone).trim());
+  if (!user || !verifyPassword(String(password), user.password_hash)) {
+    return res.status(401).json({ error: "ফোন নম্বর অথবা পাসওয়ার্ড সঠিক নয়।" });
+  }
+  const token = crypto.randomBytes(24).toString("hex");
+  db.prepare("INSERT INTO sessions (token, user_id) VALUES (?, ?)").run(token, user.id);
+
+  res.json({
+    token,
+    user: { id: user.id, name: user.name, phone: user.phone, blood_group: user.blood_group, district: user.district },
+  });
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  const auth = req.headers.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (token) {
+    db.prepare("DELETE FROM sessions WHERE token = ?").run(token);
+  }
+  res.json({ ok: true });
+});
+
+app.get("/api/auth/me", (req, res) => {
+  const user = getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "লগইন করা নেই।" });
+  res.json({ user: { id: user.id, name: user.name, phone: user.phone, blood_group: user.blood_group, district: user.district } });
 });
 
 // Donors API

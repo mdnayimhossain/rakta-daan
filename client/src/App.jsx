@@ -35,11 +35,23 @@ const EMPTY_REQUEST = {
   note: "",
 };
 
+const TOKEN_KEY = "raktadaan_auth_token";
+
 export default function App() {
   const [donors, setDonors] = useState([]);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
+
+  const [user, setUser] = useState(null);
+  const [authModal, setAuthModal] = useState(null); // "login" | "signup" | null
+  const [authForm, setAuthForm] = useState({
+    name: "",
+    phone: "",
+    blood_group: "",
+    district: "",
+    password: "",
+  });
 
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("ALL");
@@ -53,7 +65,7 @@ export default function App() {
 
   const notify = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(""), 2500);
+    setTimeout(() => setToast(""), 2800);
   };
 
   async function loadAll() {
@@ -62,14 +74,33 @@ export default function App() {
       setDonors(await dRes.json());
       setRequests(await rRes.json());
     } catch {
-      notify("সার্ভারের সাথে সংযোগ করা যাচ্ছে না।");
+      notify("তথ্য লোড করা যাচ্ছে না, অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setLoading(false);
     }
   }
 
+  async function restoreSession() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return;
+    try {
+      const res = await fetch("/api/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   useEffect(() => {
     loadAll();
+    restoreSession();
   }, []);
 
   const districts = useMemo(
@@ -91,6 +122,72 @@ export default function App() {
     });
   }, [donors, query, group, district, availableOnly]);
 
+  function openDonorForm() {
+    if (user) {
+      setDonorForm({
+        ...EMPTY_DONOR,
+        name: user.name,
+        phone: user.phone,
+        blood_group: user.blood_group,
+        district: user.district,
+      });
+    } else {
+      setDonorForm(EMPTY_DONOR);
+    }
+    setShowDonorModal(true);
+  }
+
+  function openRequestForm() {
+    if (user) {
+      setRequestForm({
+        ...EMPTY_REQUEST,
+        phone: user.phone,
+        district: user.district,
+      });
+    } else {
+      setRequestForm(EMPTY_REQUEST);
+    }
+    setShowRequestModal(true);
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const isSignup = authModal === "signup";
+    const endpoint = isSignup ? "/api/auth/signup" : "/api/auth/login";
+    const payload = isSignup
+      ? authForm
+      : { phone: authForm.phone, password: authForm.password };
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setUser(data.user);
+    setAuthModal(null);
+    setAuthForm({ name: "", phone: "", blood_group: "", district: "", password: "" });
+    notify(isSignup ? `স্বাগতম, ${data.user.name}! অ্যাকাউন্ট তৈরি হয়েছে।` : `স্বাগতম, ${data.user.name}! লগইন সফল হয়েছে।`);
+  }
+
+  async function handleLogout() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+    notify("সফলভাবে লগআউট হয়েছেন।");
+  }
+
   async function submitDonor(e) {
     e.preventDefault();
     const res = await fetch("/api/donors", {
@@ -107,7 +204,7 @@ export default function App() {
     setDonors((prev) => [created, ...prev]);
     setDonorForm(EMPTY_DONOR);
     setShowDonorModal(false);
-    notify("রক্তদাতার তথ্য ডাটাবেসে সংরক্ষিত হয়েছে!");
+    notify("রক্তদাতার তথ্য সফলভাবে সংরক্ষিত হয়েছে!");
   }
 
   async function toggleDonor(id) {
@@ -141,7 +238,7 @@ export default function App() {
     setRequests((prev) => [created, ...prev]);
     setRequestForm(EMPTY_REQUEST);
     setShowRequestModal(false);
-    notify("জরুরি রক্তের অনুরোধ ডাটাবেসে যুক্ত হয়েছে!");
+    notify("জরুরি রক্তের অনুরোধ পোস্ট করা হয়েছে!");
     document.getElementById("requests")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -162,36 +259,58 @@ export default function App() {
       <header className="navbar">
         <div className="container nav-inner">
           <a href="#" className="brand">
-            <span className="brand-drop">🩸</span>
+            <span className="brand-drop float-anim">🩸</span>
             <div>
               <span className="brand-name">রক্তদান</span>
-              <span className="brand-tagline">React + Express + SQLite</span>
+              <span className="brand-tagline">এক ফোঁটা রক্ত, একটি জীবন</span>
             </div>
           </a>
+
           <nav className="nav-links">
             <a href="#donors">রক্তদাতা খুঁজুন</a>
             <a href="#requests">জরুরি অনুরোধ</a>
             <a href="#compatibility">সামঞ্জস্য তালিকা</a>
-            <button className="btn btn-primary" onClick={() => setShowDonorModal(true)}>
-              + দাতা হন
-            </button>
+
+            {user ? (
+              <div className="user-bar">
+                <span className="user-chip">
+                  <span className="group-badge badge-sm">{user.blood_group}</span>
+                  <span>{user.name}</span>
+                </span>
+                <button className="btn btn-ghost btn-sm" onClick={handleLogout}>
+                  লগআউট
+                </button>
+              </div>
+            ) : (
+              <div className="auth-btns">
+                <button className="btn btn-outline btn-sm" onClick={() => setAuthModal("login")}>
+                  লগইন
+                </button>
+                <button className="btn btn-primary btn-sm" onClick={() => setAuthModal("signup")}>
+                  সাইন আপ
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       </header>
 
       <section className="hero">
         <div className="container hero-grid">
-          <div>
-            <span className="pill">ফুল-স্ট্যাক জীবন বাঁচানোর প্ল্যাটফর্ম</span>
+          <div className="fade-up">
+            <span className="pill">জীবন বাঁচানোর মানবিক প্ল্যাটফর্ম</span>
             <h1>
               জরুরি মুহূর্তে <span className="highlight">রক্তদাতা খুঁজুন</span> কয়েক সেকেন্ডে
             </h1>
             <p className="hero-sub">
-              নাম, রক্তের গ্রুপ, ঠিকানা এবং ফোন নম্বরসহ সকল তথ্য এখন সরাসরি Express API ও SQLite ডাটাবেসে সংরক্ষিত হয়।
+              নাম, রক্তের গ্রুপ, ঠিকানা এবং ফোন নম্বরসহ রক্তদাতাদের সম্পূর্ণ তালিকা।
+              নিজেও সাইন আপ করে রক্ত দিতে ও প্রয়োজনে রক্ত নিতে পারবেন।
             </p>
             <div className="hero-actions">
-              <a href="#donors" className="btn btn-primary btn-lg">রক্তদাতা খুঁজুন</a>
-              <button className="btn btn-outline btn-lg" onClick={() => setShowRequestModal(true)}>
+              <button className="btn btn-primary btn-lg" onClick={openDonorForm}>
+                + রক্তদাতা হন
+              </button>
+              <button className="btn btn-outline btn-lg" onClick={openRequestForm}>
                 জরুরি রক্তের অনুরোধ
               </button>
             </div>
@@ -211,7 +330,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="hero-card">
+          <div className="hero-card fade-up delay-1">
             <h3>দ্রুত রক্ত খুঁজুন</h3>
             <div className="blood-grid">
               {BLOOD_GROUPS.map((bg) => (
@@ -234,17 +353,17 @@ export default function App() {
 
       <section id="donors" className="section">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header fade-up">
             <div>
               <h2>রক্তদাতাদের তালিকা</h2>
               <p>রক্তের গ্রুপ, জেলা/এলাকা, নাম বা ফোন নম্বর দিয়ে খুঁজুন</p>
             </div>
-            <button className="btn btn-primary" onClick={() => setShowDonorModal(true)}>
+            <button className="btn btn-primary" onClick={openDonorForm}>
               + নতুন রক্তদাতা যোগ করুন
             </button>
           </div>
 
-          <div className="filter-bar">
+          <div className="filter-bar fade-up">
             <input
               type="text"
               className="input"
@@ -291,12 +410,12 @@ export default function App() {
             <div className="empty-state">কোনো রক্তদাতা পাওয়া যায়নি।</div>
           ) : (
             <div className="card-grid">
-              {filteredDonors.map((d) => (
-                <article key={d.id} className="donor-card">
+              {filteredDonors.map((d, idx) => (
+                <article key={d.id} className="donor-card fade-up" style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}>
                   <div className="card-top">
                     <div>
                       <h3 className="card-title">{d.name}</h3>
-                      <span className={`status-pill ${d.available ? "status-available" : "status-unavailable"}`}>
+                      <span className={`status-pill ${d.available ? "status-available pulse-soft" : "status-unavailable"}`}>
                         {d.available ? "● এখন প্রস্তুত" : "● আপাতত অনুপলব্ধ"}
                       </span>
                     </div>
@@ -326,12 +445,12 @@ export default function App() {
 
       <section id="requests" className="section section-alt">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header fade-up">
             <div>
               <h2>জরুরি রক্তের অনুরোধ</h2>
               <p>যাদের এখনই রক্ত প্রয়োজন, সরাসরি ফোন করে সাহায্য করুন</p>
             </div>
-            <button className="btn btn-danger" onClick={() => setShowRequestModal(true)}>
+            <button className="btn btn-danger" onClick={openRequestForm}>
               + জরুরি অনুরোধ পোস্ট করুন
             </button>
           </div>
@@ -339,12 +458,12 @@ export default function App() {
             <div className="empty-state">বর্তমানে কোনো জরুরি রক্তের অনুরোধ নেই।</div>
           ) : (
             <div className="card-grid">
-              {requests.map((r) => (
-                <article key={r.id} className="request-card">
+              {requests.map((r, idx) => (
+                <article key={r.id} className="request-card fade-up" style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}>
                   <div className="card-top">
                     <div>
                       <h3 className="card-title">{r.patient}</h3>
-                      <span className="status-pill status-unavailable">জরুরি • {r.bags} ব্যাগ প্রয়োজন</span>
+                      <span className="status-pill urgent-pill pulse-soft">জরুরি • {r.bags} ব্যাগ প্রয়োজন</span>
                     </div>
                     <span className="group-badge">{r.blood_group}</span>
                   </div>
@@ -369,19 +488,19 @@ export default function App() {
 
       <section id="compatibility" className="section">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header fade-up">
             <div>
               <h2>রক্তের গ্রুপ সামঞ্জস্য তালিকা</h2>
               <p>কোন রক্তের গ্রুপ কাকে দিতে পারবে এবং কার কাছ থেকে নিতে পারবে</p>
             </div>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap fade-up">
             <table className="compat-table">
               <thead>
                 <tr>
                   <th>রক্তের গ্রুপ</th>
-                  <th>কাকে দিতে পারবেন (Donate To)</th>
-                  <th>কার কাছ থেকে নিতে পারবেন (Receive From)</th>
+                  <th>কাকে দিতে পারবেন</th>
+                  <th>কার কাছ থেকে নিতে পারবেন</th>
                 </tr>
               </thead>
               <tbody>
@@ -400,13 +519,77 @@ export default function App() {
 
       <footer className="footer">
         <div className="container">
-          <p>🩸 <strong>রক্তদান</strong> — React (Vite) + Express + SQLite ফুল-স্ট্যাক সংস্করণ</p>
+          <p>🩸 <strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন</p>
         </div>
       </footer>
 
+      {/* Auth Modal (Login / Sign Up) */}
+      {authModal && (
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAuthModal(null)}>
+          <div className="modal modal-sm modal-pop">
+            <div className="modal-header">
+              <h3>{authModal === "signup" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}</h3>
+              <button className="close-btn" onClick={() => setAuthModal(null)}>&times;</button>
+            </div>
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={`tab-btn ${authModal === "login" ? "active" : ""}`}
+                onClick={() => setAuthModal("login")}
+              >
+                লগইন
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${authModal === "signup" ? "active" : ""}`}
+                onClick={() => setAuthModal("signup")}
+              >
+                সাইন আপ
+              </button>
+            </div>
+            <form className="form-grid" onSubmit={handleAuthSubmit}>
+              {authModal === "signup" && (
+                <>
+                  <div className="field full">
+                    <label>পূর্ণ নাম *</label>
+                    <input className="input" required value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} placeholder="আপনার নাম লিখুন" />
+                  </div>
+                  <div className="field">
+                    <label>রক্তের গ্রুপ *</label>
+                    <select className="select" required value={authForm.blood_group} onChange={(e) => setAuthForm({ ...authForm, blood_group: e.target.value })}>
+                      <option value="">নির্বাচন করুন</option>
+                      {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>জেলা *</label>
+                    <input className="input" required value={authForm.district} onChange={(e) => setAuthForm({ ...authForm, district: e.target.value })} placeholder="যেমন: ঢাকা" />
+                  </div>
+                </>
+              )}
+              <div className="field full">
+                <label>ফোন নম্বর *</label>
+                <input className="input" required value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+              </div>
+              <div className="field full">
+                <label>পাসওয়ার্ড *</label>
+                <input type="password" className="input" required minLength={6} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" />
+              </div>
+              <div className="modal-actions full">
+                <button type="button" className="btn btn-ghost" onClick={() => setAuthModal(null)}>বাতিল</button>
+                <button type="submit" className="btn btn-primary">
+                  {authModal === "signup" ? "সাইন আপ করুন" : "লগইন করুন"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Donor Registration Modal */}
       {showDonorModal && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setShowDonorModal(false)}>
-          <div className="modal">
+          <div className="modal modal-pop">
             <div className="modal-header">
               <h3>রক্তদাতা হিসেবে নিবন্ধন করুন</h3>
               <button className="close-btn" onClick={() => setShowDonorModal(false)}>&times;</button>
@@ -458,9 +641,10 @@ export default function App() {
         </div>
       )}
 
+      {/* Emergency Request Modal */}
       {showRequestModal && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setShowRequestModal(false)}>
-          <div className="modal">
+          <div className="modal modal-pop">
             <div className="modal-header">
               <h3>জরুরি রক্তের অনুরোধ পোস্ট করুন</h3>
               <button className="close-btn" onClick={() => setShowRequestModal(false)}>&times;</button>
