@@ -88,6 +88,46 @@ const COPY = {
     postReq: "+ জরুরি অনুরোধ পোস্ট করুন",
     compatTitle: "রক্তের গ্রুপ সামঞ্জস্য তালিকা",
     compatSub: "কোন রক্তের গ্রুপ কাকে দিতে পারবে এবং কার কাছ থেকে নিতে পারবে",
+    searchPlaceholder: "নাম, ঠিকানা বা ফোন নম্বর লিখুন...",
+    allGroups: "সব রক্তের গ্রুপ",
+    allDistricts: "সব জেলা / এলাকা",
+    availableOnly: "শুধু এখন প্রস্তুত",
+    reset: "রিসেট",
+    noDonors: "কোনো রক্তদাতা পাওয়া যায়নি।",
+    noRequests: "বর্তমানে কোনো জরুরি রক্তের অনুরোধ নেই।",
+    loading: "লোড হচ্ছে...",
+    call: "কল করুন",
+    copyPhone: "নম্বর কপি",
+    markUnavailable: "অনুপলব্ধ করুন",
+    markAvailable: "প্রস্তুত করুন",
+    del: "মুছুন",
+    doneDel: "সম্পন্ন / মুছুন",
+    phoneLabel: "ফোন:",
+    altPhoneLabel: "বিকল্প / WhatsApp:",
+    districtLabel: "জেলা:",
+    addressLabel: "ঠিকানা:",
+    infoLabel: "তথ্য:",
+    lastDateLabel: "সর্বশেষ রক্তদান:",
+    notMentioned: "উল্লেখ নেই",
+    noteLabel: "নোট:",
+    hospitalLabel: "হাসপাতাল:",
+    dateLabel: "তারিখ:",
+    contactLabel: "যোগাযোগ:",
+    detailsLabel: "বিস্তারিত:",
+    thGroup: "রক্তের গ্রুপ",
+    thDonateTo: "কাকে দিতে পারবেন",
+    thReceiveFrom: "কার কাছ থেকে নিতে পারবেন",
+    adminTitle: "অ্যাডমিন প্যানেল — নিবন্ধিত ইউজার",
+    adminSub: "সাইন আপের সিরিয়াল অনুযায়ী সকল ইউজারের সম্পূর্ণ তথ্য",
+    refresh: "রিফ্রেশ",
+    noUsers: "এখনো কোনো ইউজার সাইন আপ করেনি।",
+    thSerial: "সিরিয়াল",
+    thName: "নাম",
+    thPhone: "ফোন নম্বর",
+    thDistrict: "জেলা",
+    thTime: "সাইন আপ সময়",
+    statusAvailable: "● এখন প্রস্তুত",
+    statusUnavailable: "● আপাতত অনুপলব্ধ",
   },
   en: {
     brand: "Rakta Daan",
@@ -119,6 +159,46 @@ const COPY = {
     postReq: "+ Post Emergency Request",
     compatTitle: "Blood Group Compatibility Chart",
     compatSub: "See who can donate to and receive from each blood group",
+    searchPlaceholder: "Search by name, address, or phone...",
+    allGroups: "All Blood Groups",
+    allDistricts: "All Districts",
+    availableOnly: "Available only",
+    reset: "Reset",
+    noDonors: "No donors found.",
+    noRequests: "No active emergency blood requests right now.",
+    loading: "Loading...",
+    call: "Call",
+    copyPhone: "Copy",
+    markUnavailable: "Set Unavailable",
+    markAvailable: "Set Available",
+    del: "Delete",
+    doneDel: "Done / Delete",
+    phoneLabel: "Phone:",
+    altPhoneLabel: "Alt / WhatsApp:",
+    districtLabel: "District:",
+    addressLabel: "Address:",
+    infoLabel: "Details:",
+    lastDateLabel: "Last Donation:",
+    notMentioned: "Not specified",
+    noteLabel: "Note:",
+    hospitalLabel: "Hospital:",
+    dateLabel: "Date:",
+    contactLabel: "Contact:",
+    detailsLabel: "Details:",
+    thGroup: "Blood Group",
+    thDonateTo: "Can Donate To",
+    thReceiveFrom: "Can Receive From",
+    adminTitle: "Admin Panel — Registered Users",
+    adminSub: "All signed-up users listed in serial order",
+    refresh: "Refresh",
+    noUsers: "No users have signed up yet.",
+    thSerial: "Serial",
+    thName: "Name",
+    thPhone: "Phone",
+    thDistrict: "District",
+    thTime: "Sign-up Time",
+    statusAvailable: "● Available",
+    statusUnavailable: "● Unavailable",
   },
 };
 
@@ -551,11 +631,11 @@ export default function App() {
 
           <div className="section-header fade-up">
             <div>
-              <h2>রক্তদাতাদের তালিকা</h2>
-              <p>রক্তের গ্রুপ, জেলা/এলাকা, নাম বা ফোন নম্বর দিয়ে খুঁজুন</p>
+              <h2>{t.donorsTitle}</h2>
+              <p>{t.donorsSub}</p>
             </div>
             <button className="btn btn-primary" onClick={openDonorForm}>
-              + নতুন রক্তদাতা যোগ করুন
+              {t.addDonor}
             </button>
           </div>
 
@@ -563,18 +643,18 @@ export default function App() {
             <input
               type="text"
               className="input"
-              placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন..."
+              placeholder={t.searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <select className="select" value={group} onChange={(e) => setGroup(e.target.value)}>
-              <option value="ALL">সব রক্তের গ্রুপ</option>
+              <option value="ALL">{t.allGroups}</option>
               {BLOOD_GROUPS.map((bg) => (
                 <option key={bg} value={bg}>{bg}</option>
               ))}
             </select>
             <select className="select" value={district} onChange={(e) => setDistrict(e.target.value)}>
-              <option value="ALL">সব জেলা / এলাকা</option>
+              <option value="ALL">{t.allDistricts}</option>
               {districts.map((dist) => (
                 <option key={dist} value={dist}>{dist}</option>
               ))}
@@ -585,7 +665,7 @@ export default function App() {
                 checked={availableOnly}
                 onChange={(e) => setAvailableOnly(e.target.checked)}
               />
-              <span>শুধু এখন প্রস্তুত</span>
+              <span>{t.availableOnly}</span>
             </label>
             <button
               className="btn btn-ghost"
@@ -596,14 +676,14 @@ export default function App() {
                 setAvailableOnly(false);
               }}
             >
-              রিসেট
+              {t.reset}
             </button>
           </div>
 
           {loading ? (
-            <div className="empty-state">লোড হচ্ছে...</div>
+            <div className="empty-state">{t.loading}</div>
           ) : filteredDonors.length === 0 ? (
-            <div className="empty-state">কোনো রক্তদাতা পাওয়া যায়নি।</div>
+            <div className="empty-state">{t.noDonors}</div>
           ) : (
             <div className="card-grid">
               {filteredDonors.map((d, idx) => (
@@ -612,48 +692,52 @@ export default function App() {
                     <div>
                       <h3 className="card-title">{d.name}</h3>
                       <span className={`status-pill ${d.available ? "status-available pulse-soft" : "status-unavailable"}`}>
-                        {d.available ? "● এখন প্রস্তুত" : "● আপাতত অনুপলব্ধ"}
+                        {d.available ? t.statusAvailable : t.statusUnavailable}
                       </span>
                     </div>
                     <span className="group-badge">{d.blood_group}</span>
                   </div>
                   <ul className="info-list">
-                    <li><strong>ফোন:</strong> {d.phone}</li>
-                    {d.alt_phone && <li><strong>বিকল্প / WhatsApp:</strong> {d.alt_phone}</li>}
-                    <li><strong>জেলা:</strong> {d.district}{d.upazila ? `, ${d.upazila}` : ""}</li>
-                    <li><strong>ঠিকানা:</strong> {d.address}</li>
+                    <li><strong>{t.phoneLabel}</strong> {d.phone}</li>
+                    {d.alt_phone && <li><strong>{t.altPhoneLabel}</strong> {d.alt_phone}</li>}
+                    <li><strong>{t.districtLabel}</strong> {d.district}{d.upazila ? `, ${d.upazila}` : ""}</li>
+                    <li><strong>{t.addressLabel}</strong> {d.address}</li>
                     {(d.age || d.weight) && (
                       <li>
-                        <strong>তথ্য:</strong>{" "}
-                        {d.age ? `বয়স ${d.age} বছর` : ""}
+                        <strong>{t.infoLabel}</strong>{" "}
+                        {d.age ? (lang === "en" ? `Age ${d.age} yrs` : `বয়স ${d.age} বছর`) : ""}
                         {d.age && d.weight ? " • " : ""}
-                        {d.weight ? `ওজন ${d.weight} কেজি` : ""}
+                        {d.weight ? (lang === "en" ? `Weight ${d.weight} kg` : `ওজন ${d.weight} কেজি`) : ""}
                       </li>
                     )}
-                    <li><strong>সর্বশেষ রক্তদান:</strong> {d.last_date || "উল্লেখ নেই"}</li>
+                    <li><strong>{t.lastDateLabel}</strong> {d.last_date || t.notMentioned}</li>
                     {d.last_date && (() => {
                       const st = getDonationStatus(d.last_date);
                       return st.eligible ? (
                         <li style={{ color: "#15803d", fontWeight: 600 }}>
-                          ৩ মাস পূর্ণ ({st.daysAgo} দিন) — আবার দিতে পারবেন
+                          {lang === "en"
+                            ? `3 months completed (${st.daysAgo} days) — eligible to donate again`
+                            : `৩ মাস পূর্ণ (${st.daysAgo} দিন) — আবার দিতে পারবেন`}
                         </li>
                       ) : (
                         <li style={{ color: "#b45309", fontWeight: 500 }}>
-                          পরবর্তী সম্ভাব্য তারিখ: {st.nextDate} ({Math.max(0, 90 - st.daysAgo)} দিন বাকি)
+                          {lang === "en"
+                            ? `Next eligible date: ${st.nextDate} (${Math.max(0, 90 - st.daysAgo)} days left)`
+                            : `পরবর্তী সম্ভাব্য তারিখ: ${st.nextDate} (${Math.max(0, 90 - st.daysAgo)} দিন বাকি)`}
                         </li>
                       );
                     })()}
-                    {d.note && <li><strong>নোট:</strong> {d.note}</li>}
+                    {d.note && <li><strong>{t.noteLabel}</strong> {d.note}</li>}
                   </ul>
                   <div className="card-actions">
-                    <a href={`tel:${d.phone}`} className="btn btn-primary btn-sm">কল করুন</a>
-                    <button className="btn btn-outline btn-sm" onClick={() => copyPhone(d.phone)}>নম্বর কপি</button>
+                    <a href={`tel:${d.phone}`} className="btn btn-primary btn-sm">{t.call}</a>
+                    <button className="btn btn-outline btn-sm" onClick={() => copyPhone(d.phone)}>{t.copyPhone}</button>
                     {canManage(d) && (
                       <>
                         <button className="btn btn-ghost btn-sm" onClick={() => toggleDonor(d.id)}>
-                          {d.available ? "অনুপলব্ধ করুন" : "প্রস্তুত করুন"}
+                          {d.available ? t.markUnavailable : t.markAvailable}
                         </button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => deleteDonor(d.id)}>মুছুন</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => deleteDonor(d.id)}>{t.del}</button>
                       </>
                     )}
                   </div>
@@ -668,15 +752,15 @@ export default function App() {
         <div className="container">
           <div className="section-header fade-up">
             <div>
-              <h2>জরুরি রক্তের অনুরোধ</h2>
-              <p>যাদের এখনই রক্ত প্রয়োজন, সরাসরি ফোন করে সাহায্য করুন</p>
+              <h2>{t.reqTitle}</h2>
+              <p>{t.reqSub}</p>
             </div>
             <button className="btn btn-danger" onClick={openRequestForm}>
-              + জরুরি অনুরোধ পোস্ট করুন
+              {t.postReq}
             </button>
           </div>
           {requests.length === 0 ? (
-            <div className="empty-state">বর্তমানে কোনো জরুরি রক্তের অনুরোধ নেই।</div>
+            <div className="empty-state">{t.noRequests}</div>
           ) : (
             <div className="card-grid">
               {requests.map((r, idx) => (
@@ -684,22 +768,24 @@ export default function App() {
                   <div className="card-top">
                     <div>
                       <h3 className="card-title">{r.patient}</h3>
-                      <span className="status-pill urgent-pill pulse-soft">জরুরি • {r.bags} ব্যাগ প্রয়োজন</span>
+                      <span className="status-pill urgent-pill pulse-soft">
+                        {lang === "en" ? `Urgent • ${r.bags} bag(s) needed` : `জরুরি • ${r.bags} ব্যাগ প্রয়োজন`}
+                      </span>
                     </div>
                     <span className="group-badge">{r.blood_group}</span>
                   </div>
                   <ul className="info-list">
-                    <li><strong>হাসপাতাল:</strong> {r.hospital}</li>
-                    <li><strong>জেলা:</strong> {r.district}</li>
-                    <li><strong>তারিখ:</strong> {r.needed_date}</li>
-                    <li><strong>যোগাযোগ:</strong> {r.phone}</li>
-                    {r.note && <li><strong>বিস্তারিত:</strong> {r.note}</li>}
+                    <li><strong>{t.hospitalLabel}</strong> {r.hospital}</li>
+                    <li><strong>{t.districtLabel}</strong> {r.district}</li>
+                    <li><strong>{t.dateLabel}</strong> {r.needed_date}</li>
+                    <li><strong>{t.contactLabel}</strong> {r.phone}</li>
+                    {r.note && <li><strong>{t.detailsLabel}</strong> {r.note}</li>}
                   </ul>
                   <div className="card-actions">
-                    <a href={`tel:${r.phone}`} className="btn btn-danger btn-sm">কল করুন</a>
-                    <button className="btn btn-outline btn-sm" onClick={() => copyPhone(r.phone)}>নম্বর কপি</button>
+                    <a href={`tel:${r.phone}`} className="btn btn-danger btn-sm">{t.call}</a>
+                    <button className="btn btn-outline btn-sm" onClick={() => copyPhone(r.phone)}>{t.copyPhone}</button>
                     {canManage(r) && (
-                      <button className="btn btn-ghost btn-sm" onClick={() => deleteRequest(r.id)}>সম্পন্ন / মুছুন</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => deleteRequest(r.id)}>{t.doneDel}</button>
                     )}
                   </div>
                 </article>
@@ -713,17 +799,17 @@ export default function App() {
         <div className="container">
           <div className="section-header fade-up">
             <div>
-              <h2>রক্তের গ্রুপ সামঞ্জস্য তালিকা</h2>
-              <p>কোন রক্তের গ্রুপ কাকে দিতে পারবে এবং কার কাছ থেকে নিতে পারবে</p>
+              <h2>{t.compatTitle}</h2>
+              <p>{t.compatSub}</p>
             </div>
           </div>
           <div className="table-wrap fade-up">
             <table className="compat-table">
               <thead>
                 <tr>
-                  <th>রক্তের গ্রুপ</th>
-                  <th>কাকে দিতে পারবেন</th>
-                  <th>কার কাছ থেকে নিতে পারবেন</th>
+                  <th>{t.thGroup}</th>
+                  <th>{t.thDonateTo}</th>
+                  <th>{t.thReceiveFrom}</th>
                 </tr>
               </thead>
               <tbody>
@@ -745,29 +831,29 @@ export default function App() {
           <div className="container">
             <div className="section-header fade-up">
               <div>
-                <h2>অ্যাডমিন প্যানেল — নিবন্ধিত ইউজার ({adminUsers.length})</h2>
-                <p>সাইন আপের সিরিয়াল অনুযায়ী সকল ইউজারের সম্পূর্ণ তথ্য</p>
+                <h2>{t.adminTitle} ({adminUsers.length})</h2>
+                <p>{t.adminSub}</p>
               </div>
               <button
                 className="btn btn-outline btn-sm"
                 onClick={() => apiGetUsers().then((list) => setAdminUsers(Array.isArray(list) ? list : []))}
               >
-                রিফ্রেশ
+                {t.refresh}
               </button>
             </div>
             {adminUsers.length === 0 ? (
-              <div className="empty-state">এখনো কোনো ইউজার সাইন আপ করেনি।</div>
+              <div className="empty-state">{t.noUsers}</div>
             ) : (
               <div className="table-wrap fade-up">
                 <table className="compat-table">
                   <thead>
                     <tr>
-                      <th>সিরিয়াল</th>
-                      <th>নাম</th>
-                      <th>রক্তের গ্রুপ</th>
-                      <th>ফোন নম্বর</th>
-                      <th>জেলা</th>
-                      <th>সাইন আপ সময়</th>
+                      <th>{t.thSerial}</th>
+                      <th>{t.thName}</th>
+                      <th>{t.thGroup}</th>
+                      <th>{t.thPhone}</th>
+                      <th>{t.thDistrict}</th>
+                      <th>{t.thTime}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -791,7 +877,9 @@ export default function App() {
 
       <footer className="footer">
         <div className="container">
-          <p><strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন • © MD. Nayim Hossain</p>
+          <p>
+            <strong>{t.brand}</strong> — {t.tagline} • © MD. Nayim Hossain
+          </p>
         </div>
       </footer>
 
