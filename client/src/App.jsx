@@ -302,7 +302,8 @@ export default function App() {
           </a>
 
           <nav className="nav-links">
-            <a href="#donors">রক্তদাতা খুঁজুন</a>
+            <a href="#donors">ডোনার প্যানেল</a>
+            {user?.isAdmin && <a href="#admin-panel">ইউজার প্যানেল</a>}
             <a href="#requests">জরুরি অনুরোধ</a>
             <a href="#compatibility">সামঞ্জস্য তালিকা</a>
 
