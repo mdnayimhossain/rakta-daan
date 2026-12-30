@@ -454,7 +454,7 @@ export default function App() {
           {eligibleReminders.length > 0 && (
             <div className="reminder-banner fade-up">
               <div>
-                <strong>🔔 ৩ মাস পূর্ণ হয়েছে!</strong>{" "}
+                <strong>৩ মাস পূর্ণ হয়েছে!</strong>{" "}
                 {eligibleReminders.length} জন রক্তদাতা ({eligibleReminders.map((x) => x.name).slice(0, 3).join(", ")}) আবার রক্তদানের জন্য প্রস্তুত আছেন কি না জানতে পারেন।
               </div>
               {typeof Notification !== "undefined" && Notification.permission !== "granted" && (
@@ -537,32 +537,32 @@ export default function App() {
                     <span className="group-badge">{d.blood_group}</span>
                   </div>
                   <ul className="info-list">
-                    <li><strong>📞 ফোন:</strong> {d.phone}</li>
-                    {d.alt_phone && <li><strong>💬 বিকল্প / WhatsApp:</strong> {d.alt_phone}</li>}
-                    <li><strong>📍 জেলা:</strong> {d.district}{d.upazila ? `, ${d.upazila}` : ""}</li>
-                    <li><strong>🏠 ঠিকানা:</strong> {d.address}</li>
+                    <li><strong>ফোন:</strong> {d.phone}</li>
+                    {d.alt_phone && <li><strong>বিকল্প / WhatsApp:</strong> {d.alt_phone}</li>}
+                    <li><strong>জেলা:</strong> {d.district}{d.upazila ? `, ${d.upazila}` : ""}</li>
+                    <li><strong>ঠিকানা:</strong> {d.address}</li>
                     {(d.age || d.weight) && (
                       <li>
-                        <strong>🩺 তথ্য:</strong>{" "}
+                        <strong>তথ্য:</strong>{" "}
                         {d.age ? `বয়স ${d.age} বছর` : ""}
                         {d.age && d.weight ? " • " : ""}
                         {d.weight ? `ওজন ${d.weight} কেজি` : ""}
                       </li>
                     )}
-                    <li><strong>📅 সর্বশেষ রক্তদান:</strong> {d.last_date || "উল্লেখ নেই"}</li>
+                    <li><strong>সর্বশেষ রক্তদান:</strong> {d.last_date || "উল্লেখ নেই"}</li>
                     {d.last_date && (() => {
                       const st = getDonationStatus(d.last_date);
                       return st.eligible ? (
                         <li style={{ color: "#15803d", fontWeight: 600 }}>
-                          🔔 ৩ মাস পূর্ণ ({st.daysAgo} দিন) — আবার দিতে পারবেন!
+                          ৩ মাস পূর্ণ ({st.daysAgo} দিন) — আবার দিতে পারবেন
                         </li>
                       ) : (
                         <li style={{ color: "#b45309", fontWeight: 500 }}>
-                          ⏳ পরবর্তী সম্ভাব্য তারিখ: {st.nextDate} ({Math.max(0, 90 - st.daysAgo)} দিন বাকি)
+                          পরবর্তী সম্ভাব্য তারিখ: {st.nextDate} ({Math.max(0, 90 - st.daysAgo)} দিন বাকি)
                         </li>
                       );
                     })()}
-                    {d.note && <li><strong>📝 নোট:</strong> {d.note}</li>}
+                    {d.note && <li><strong>নোট:</strong> {d.note}</li>}
                   </ul>
                   <div className="card-actions">
                     <a href={`tel:${d.phone}`} className="btn btn-primary btn-sm">কল করুন</a>
@@ -608,11 +608,11 @@ export default function App() {
                     <span className="group-badge">{r.blood_group}</span>
                   </div>
                   <ul className="info-list">
-                    <li><strong>🏥 হাসপাতাল:</strong> {r.hospital}</li>
-                    <li><strong>📍 জেলা:</strong> {r.district}</li>
-                    <li><strong>📅 তারিখ:</strong> {r.needed_date}</li>
-                    <li><strong>📞 যোগাযোগ:</strong> {r.phone}</li>
-                    {r.note && <li><strong>📝 বিস্তারিত:</strong> {r.note}</li>}
+                    <li><strong>হাসপাতাল:</strong> {r.hospital}</li>
+                    <li><strong>জেলা:</strong> {r.district}</li>
+                    <li><strong>তারিখ:</strong> {r.needed_date}</li>
+                    <li><strong>যোগাযোগ:</strong> {r.phone}</li>
+                    {r.note && <li><strong>বিস্তারিত:</strong> {r.note}</li>}
                   </ul>
                   <div className="card-actions">
                     <a href={`tel:${r.phone}`} className="btn btn-danger btn-sm">কল করুন</a>
@@ -664,7 +664,7 @@ export default function App() {
           <div className="container">
             <div className="section-header fade-up">
               <div>
-                <h2>🛡️ অ্যাডমিন প্যানেল — নিবন্ধিত ইউজার ({adminUsers.length})</h2>
+                <h2>অ্যাডমিন প্যানেল — নিবন্ধিত ইউজার ({adminUsers.length})</h2>
                 <p>সাইন আপের সিরিয়াল অনুযায়ী সকল ইউজারের সম্পূর্ণ তথ্য</p>
               </div>
               <button
@@ -710,7 +710,7 @@ export default function App() {
 
       <footer className="footer">
         <div className="container">
-          <p>🩸 <strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন • © MD. Nayim Hossain</p>
+          <p><strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন • © MD. Nayim Hossain</p>
         </div>
       </footer>
 
