@@ -901,31 +901,34 @@ export default function App() {
             {adminUsers.length === 0 ? (
               <div className="empty-state">{t.noUsers}</div>
             ) : (
-              <div className="table-wrap fade-up">
-                <table className="compat-table">
-                  <thead>
-                    <tr>
-                      <th>{t.thSerial}</th>
-                      <th>{t.thName}</th>
-                      <th>{t.thGroup}</th>
-                      <th>{t.thPhone}</th>
-                      <th>{t.thDistrict}</th>
-                      <th>{t.thTime}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {adminUsers.map((u, idx) => (
-                      <tr key={u.id}>
-                        <td><strong>#{idx + 1}</strong></td>
-                        <td>{u.name}</td>
-                        <td><span className="group-badge badge-sm">{u.blood_group}</span></td>
-                        <td><a href={`tel:${u.phone}`}>{u.phone}</a></td>
-                        <td>{u.district}</td>
-                        <td>{u.created_at ? new Date(u.created_at).toLocaleString("bn-BD") : "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="card-grid fade-up">
+                {adminUsers.map((u, idx) => (
+                  <article key={u.id} className="donor-card">
+                    <div className="card-top">
+                      <div>
+                        <h3 className="card-title">{u.name}</h3>
+                        <span className="status-pill status-available">
+                          {t.thSerial} #{idx + 1}
+                        </span>
+                      </div>
+                      <span className="group-badge">{u.blood_group}</span>
+                    </div>
+                    <ul className="info-list">
+                      <li><strong>{t.phoneLabel}</strong> {u.phone}</li>
+                      <li><strong>{t.districtLabel}</strong> {u.district}</li>
+                      <li>
+                        <strong>{t.thTime}:</strong>{" "}
+                        {u.created_at
+                          ? new Date(u.created_at).toLocaleString(lang === "en" ? "en-US" : "bn-BD")
+                          : "—"}
+                      </li>
+                    </ul>
+                    <div className="card-actions">
+                      <a href={`tel:${u.phone}`} className="btn btn-primary btn-sm">{t.call}</a>
+                      <button className="btn btn-outline btn-sm" onClick={() => copyPhone(u.phone)}>{t.copyPhone}</button>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </div>
