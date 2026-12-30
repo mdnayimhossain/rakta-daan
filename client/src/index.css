@@ -1071,3 +1071,29 @@ body {
   padding: 24px 0;
   font-size: 14px;
 }
+
+/* English Mode: Times New Roman */
+html[lang="en"] body,
+html[lang="en"] button,
+html[lang="en"] input,
+html[lang="en"] select,
+html[lang="en"] textarea {
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.lang-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.lang-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}

@@ -55,6 +55,72 @@ const EMPTY_REQUEST = {
 };
 
 const TOKEN_KEY = "raktadaan_auth_token";
+const LANG_KEY = "raktadaan_lang";
+
+const COPY = {
+  bn: {
+    brand: "রক্তদান",
+    tagline: "এক ফোঁটা রক্ত, একটি জীবন",
+    donorPanel: "ডোনার প্যানেল",
+    userPanel: "ইউজার প্যানেল",
+    requests: "জরুরি অনুরোধ",
+    compatibility: "সামঞ্জস্য তালিকা",
+    login: "লগইন",
+    signup: "সাইন আপ",
+    logout: "লগআউট",
+    pill: "জীবন বাঁচানোর মানবিক প্ল্যাটফর্ম",
+    heroTitle1: "জরুরি মুহূর্তে",
+    heroHighlight: "রক্তদাতা খুঁজুন",
+    heroTitle2: "কয়েক সেকেন্ডে",
+    heroSub: "নাম, রক্তের গ্রুপ, ঠিকানা এবং ফোন নম্বরসহ রক্তদাতাদের সম্পূর্ণ তালিকা। নিজেও সাইন আপ করে রক্ত দিতে ও প্রয়োজনে রক্ত নিতে পারবেন।",
+    becomeDonor: "+ রক্তদাতা হন",
+    emergencyReq: "জরুরি রক্তের অনুরোধ",
+    totalDonors: "মোট রক্তদাতা",
+    availableNow: "এখন প্রস্তুত",
+    activeReq: "জরুরি অনুরোধ",
+    quickFind: "দ্রুত রক্ত খুঁজুন",
+    quickHint: "যেকোনো রক্তের গ্রুপে ক্লিক করলে নিচে সেই গ্রুপের রক্তদাতাদের তালিকা দেখাবে।",
+    donorsTitle: "রক্তদাতাদের তালিকা",
+    donorsSub: "রক্তের গ্রুপ, জেলা/এলাকা, নাম বা ফোন নম্বর দিয়ে খুঁজুন",
+    addDonor: "+ নতুন রক্তদাতা যোগ করুন",
+    reqTitle: "জরুরি রক্তের অনুরোধ",
+    reqSub: "যাদের এখনই রক্ত প্রয়োজন, সরাসরি ফোন করে সাহায্য করুন",
+    postReq: "+ জরুরি অনুরোধ পোস্ট করুন",
+    compatTitle: "রক্তের গ্রুপ সামঞ্জস্য তালিকা",
+    compatSub: "কোন রক্তের গ্রুপ কাকে দিতে পারবে এবং কার কাছ থেকে নিতে পারবে",
+  },
+  en: {
+    brand: "Rakta Daan",
+    tagline: "One Drop of Blood, One Life",
+    donorPanel: "Donor Panel",
+    userPanel: "User Panel",
+    requests: "Emergency Requests",
+    compatibility: "Compatibility",
+    login: "Log In",
+    signup: "Sign Up",
+    logout: "Log Out",
+    pill: "Humanitarian Blood Donation Platform",
+    heroTitle1: "Find a",
+    heroHighlight: "Blood Donor",
+    heroTitle2: "in Seconds",
+    heroSub: "Verified directory of donors with name, blood group, district, address, and phone number. Sign up to donate or request blood anytime.",
+    becomeDonor: "+ Become a Donor",
+    emergencyReq: "Emergency Request",
+    totalDonors: "Total Donors",
+    availableNow: "Available Now",
+    activeReq: "Active Requests",
+    quickFind: "Quick Blood Search",
+    quickHint: "Click any blood group below to filter matching donors instantly.",
+    donorsTitle: "Blood Donors Directory",
+    donorsSub: "Search by blood group, district, name, or phone number",
+    addDonor: "+ Add New Donor",
+    reqTitle: "Emergency Blood Requests",
+    reqSub: "Reach out directly to help patients who urgently need blood",
+    postReq: "+ Post Emergency Request",
+    compatTitle: "Blood Group Compatibility Chart",
+    compatSub: "See who can donate to and receive from each blood group",
+  },
+};
 
 function getDonationStatus(lastDate) {
   if (!lastDate) return { eligible: true, daysAgo: null, nextDate: null };
@@ -69,6 +135,9 @@ function getDonationStatus(lastDate) {
 }
 
 export default function App() {
+  const [lang, setLang] = useState(() => localStorage.getItem(LANG_KEY) || "bn");
+  const t = COPY[lang] || COPY.bn;
+
   const [donors, setDonors] = useState([]);
   const [requests, setRequests] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
@@ -120,6 +189,11 @@ export default function App() {
       localStorage.removeItem(TOKEN_KEY);
     }
   }
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    localStorage.setItem(LANG_KEY, lang);
+  }, [lang]);
 
   useEffect(() => {
     loadAll();
@@ -335,16 +409,24 @@ export default function App() {
           <a href="#" className="brand">
             <img src="/favicon.svg" alt="রক্তদান লোগো" className="brand-logo float-anim" />
             <div>
-              <span className="brand-name">রক্তদান</span>
-              <span className="brand-tagline">এক ফোঁটা রক্ত, একটি জীবন</span>
+              <span className="brand-name">{t.brand}</span>
+              <span className="brand-tagline">{t.tagline}</span>
             </div>
           </a>
 
           <nav className="nav-links">
-            <a href="#donors">ডোনার প্যানেল</a>
-            {user?.isAdmin && <a href="#admin-panel">ইউজার প্যানেল</a>}
-            <a href="#requests">জরুরি অনুরোধ</a>
-            <a href="#compatibility">সামঞ্জস্য তালিকা</a>
+            <a href="#donors">{t.donorPanel}</a>
+            {user?.isAdmin && <a href="#admin-panel">{t.userPanel}</a>}
+            <a href="#requests">{t.requests}</a>
+            <a href="#compatibility">{t.compatibility}</a>
+            <button
+              type="button"
+              className="lang-btn"
+              onClick={() => setLang((prev) => (prev === "bn" ? "en" : "bn"))}
+              title="Switch Language"
+            >
+              {lang === "bn" ? "EN" : "বাংলা"}
+            </button>
 
             {user ? (
               <div className="user-bar">
@@ -353,16 +435,16 @@ export default function App() {
                   <span>{user.name}</span>
                 </span>
                 <button className="btn btn-ghost btn-sm" onClick={handleLogout}>
-                  লগআউট
+                  {t.logout}
                 </button>
               </div>
             ) : (
               <div className="auth-btns">
                 <button className="btn btn-outline btn-sm" onClick={() => setAuthModal("login")}>
-                  লগইন
+                  {t.login}
                 </button>
                 <button className="btn btn-primary btn-sm" onClick={() => setAuthModal("signup")}>
-                  সাইন আপ
+                  {t.signup}
                 </button>
               </div>
             )}
@@ -373,20 +455,19 @@ export default function App() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="fade-up">
-            <span className="pill">জীবন বাঁচানোর মানবিক প্ল্যাটফর্ম</span>
+            <span className="pill">{t.pill}</span>
             <h1>
-              জরুরি মুহূর্তে <span className="highlight">রক্তদাতা খুঁজুন</span> কয়েক সেকেন্ডে
+              {t.heroTitle1} <span className="highlight">{t.heroHighlight}</span> {t.heroTitle2}
             </h1>
             <p className="hero-sub">
-              নাম, রক্তের গ্রুপ, ঠিকানা এবং ফোন নম্বরসহ রক্তদাতাদের সম্পূর্ণ তালিকা।
-              নিজেও সাইন আপ করে রক্ত দিতে ও প্রয়োজনে রক্ত নিতে পারবেন।
+              {t.heroSub}
             </p>
             <div className="hero-actions">
               <button className="btn btn-primary btn-lg" onClick={openDonorForm}>
-                + রক্তদাতা হন
+                {t.becomeDonor}
               </button>
               <button className="btn btn-outline btn-lg" onClick={openRequestForm}>
-                জরুরি রক্তের অনুরোধ
+                {t.emergencyReq}
               </button>
             </div>
             <div className="stats-row">
@@ -402,7 +483,7 @@ export default function App() {
                 }}
               >
                 <strong>{donors.length}</strong>
-                <span>মোট রক্তদাতা</span>
+                <span>{t.totalDonors}</span>
               </div>
               <div
                 className="stat-card"
@@ -413,7 +494,7 @@ export default function App() {
                 }}
               >
                 <strong>{donors.filter((d) => d.available).length}</strong>
-                <span>এখন প্রস্তুত</span>
+                <span>{t.availableNow}</span>
               </div>
               <div
                 className="stat-card"
@@ -423,13 +504,13 @@ export default function App() {
                 }}
               >
                 <strong>{requests.length}</strong>
-                <span>জরুরি অনুরোধ</span>
+                <span>{t.activeReq}</span>
               </div>
             </div>
           </div>
 
           <div className="hero-card fade-up delay-1">
-            <h3>দ্রুত রক্ত খুঁজুন</h3>
+            <h3>{t.quickFind}</h3>
             <div className="blood-grid">
               {BLOOD_GROUPS.map((bg) => (
                 <button
@@ -444,7 +525,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <p className="helper-text">যেকোনো রক্তের গ্রুপে ক্লিক করলে নিচে সেই গ্রুপের রক্তদাতাদের তালিকা দেখাবে।</p>
+            <p className="helper-text">{t.quickHint}</p>
           </div>
         </div>
       </section>
