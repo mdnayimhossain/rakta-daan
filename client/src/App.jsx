@@ -1028,64 +1028,70 @@ export default function App() {
             </div>
             <form className="form-grid" onSubmit={submitDonor}>
               <div className="field">
-                <label>পূর্ণ নাম *</label>
+                <label>{lang === "en" ? "Full Name *" : "পূর্ণ নাম *"}</label>
                 <input className="input" required value={donorForm.name} onChange={(e) => setDonorForm({ ...donorForm, name: e.target.value })} />
               </div>
               <div className="field">
-                <label>রক্তের গ্রুপ *</label>
+                <label>{lang === "en" ? "Blood Group *" : "রক্তের গ্রুপ *"}</label>
                 <select className="select" required value={donorForm.blood_group} onChange={(e) => setDonorForm({ ...donorForm, blood_group: e.target.value })}>
-                  <option value="">নির্বাচন করুন</option>
+                  <option value="">{lang === "en" ? "Select" : "নির্বাচন করুন"}</option>
                   {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label>ফোন নম্বর *</label>
+                <label>{lang === "en" ? "Phone Number *" : "ফোন নম্বর *"}</label>
                 <input className="input" required value={donorForm.phone} onChange={(e) => setDonorForm({ ...donorForm, phone: e.target.value })} placeholder="01XXXXXXXXX" />
               </div>
               <div className="field">
-                <label>বিকল্প / WhatsApp নম্বর</label>
-                <input className="input" value={donorForm.alt_phone} onChange={(e) => setDonorForm({ ...donorForm, alt_phone: e.target.value })} placeholder="ঐচ্ছিক" />
+                <label>{lang === "en" ? "Alternate / WhatsApp Number" : "বিকল্প / WhatsApp নম্বর"}</label>
+                <input className="input" value={donorForm.alt_phone} onChange={(e) => setDonorForm({ ...donorForm, alt_phone: e.target.value })} placeholder={lang === "en" ? "Optional" : "ঐচ্ছিক"} />
               </div>
               <div className="field">
-                <label>জেলা (বাংলাদেশ) *</label>
+                <label>{lang === "en" ? "District (Bangladesh) *" : "জেলা (বাংলাদেশ) *"}</label>
                 <select className="select" required value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value })}>
-                  <option value="">জেলা নির্বাচন করুন</option>
+                  <option value="">{lang === "en" ? "Select district" : "জেলা নির্বাচন করুন"}</option>
                   {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label>থানা / উপজেলা</label>
-                <input className="input" value={donorForm.upazila} onChange={(e) => setDonorForm({ ...donorForm, upazila: e.target.value })} placeholder="যেমন: ধানমন্ডি" />
+                <label>{lang === "en" ? "Thana / Upazila" : "থানা / উপজেলা"}</label>
+                <input className="input" value={donorForm.upazila} onChange={(e) => setDonorForm({ ...donorForm, upazila: e.target.value })} placeholder={lang === "en" ? "e.g. Dhanmondi" : "যেমন: ধানমন্ডি"} />
               </div>
               <div className="field">
-                <label>বয়স (বছর)</label>
-                <input type="number" min="18" max="65" className="input" value={donorForm.age} onChange={(e) => setDonorForm({ ...donorForm, age: e.target.value })} placeholder="১৮ - ৬০" />
+                <label>{lang === "en" ? "Age (years)" : "বয়স (বছর)"}</label>
+                <input type="number" min="18" max="65" className="input" value={donorForm.age} onChange={(e) => setDonorForm({ ...donorForm, age: e.target.value })} placeholder={lang === "en" ? "18 - 60" : "১৮ - ৬০"} />
               </div>
               <div className="field">
-                <label>ওজন (কেজি)</label>
-                <input type="number" min="40" max="200" className="input" value={donorForm.weight} onChange={(e) => setDonorForm({ ...donorForm, weight: e.target.value })} placeholder="৫০+" />
+                <label>{lang === "en" ? "Weight (kg)" : "ওজন (কেজি)"}</label>
+                <input type="number" min="40" max="200" className="input" value={donorForm.weight} onChange={(e) => setDonorForm({ ...donorForm, weight: e.target.value })} placeholder={lang === "en" ? "50+" : "৫০+"} />
               </div>
               <div className="field full">
-                <label>পূর্ণ ঠিকানা / এলাকা *</label>
-                <input className="input" required value={donorForm.address} onChange={(e) => setDonorForm({ ...donorForm, address: e.target.value })} placeholder="বাড়ি/রোড, এলাকা" />
+                <label>{lang === "en" ? "Full Address / Area *" : "পূর্ণ ঠিকানা / এলাকা *"}</label>
+                <input className="input" required value={donorForm.address} onChange={(e) => setDonorForm({ ...donorForm, address: e.target.value })} placeholder={lang === "en" ? "House/Road, Area" : "বাড়ি/রোড, এলাকা"} />
               </div>
               <div className="field">
-                <label>সর্বশেষ রক্তদানের তারিখ</label>
+                <label>{lang === "en" ? "Last Donation Date" : "সর্বশেষ রক্তদানের তারিখ"}</label>
                 <input type="date" className="input" value={donorForm.last_date} onChange={(e) => setDonorForm({ ...donorForm, last_date: e.target.value })} />
               </div>
               <div className="field checkbox-field">
                 <label className="checkbox-wrap">
                   <input type="checkbox" checked={donorForm.available} onChange={(e) => setDonorForm({ ...donorForm, available: e.target.checked })} />
-                  <span>আমি এখন রক্ত দিতে প্রস্তুত</span>
+                  <span>{lang === "en" ? "I am available to donate now" : "আমি এখন রক্ত দিতে প্রস্তুত"}</span>
                 </label>
               </div>
               <div className="field full">
-                <label>অতিরিক্ত তথ্য (ঐচ্ছিক)</label>
+                <label>{lang === "en" ? "Additional Note (optional)" : "অতিরিক্ত তথ্য (ঐচ্ছিক)"}</label>
                 <textarea className="input" rows="2" value={donorForm.note} onChange={(e) => setDonorForm({ ...donorForm, note: e.target.value })} />
               </div>
               <div className="modal-actions full">
-                <button type="button" className="btn btn-ghost" onClick={() => setShowDonorModal(false)}>বাতিল</button>
-                <button type="submit" className="btn btn-primary">তথ্য সংরক্ষণ করুন</button>
+                <button type="button" className="btn btn-ghost" onClick={() => { setShowDonorModal(false); setEditingDonorId(null); }}>
+                  {lang === "en" ? "Cancel" : "বাতিল"}
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  {editingDonorId
+                    ? lang === "en" ? "Update Information" : "তথ্য আপডেট করুন"
+                    : lang === "en" ? "Save Information" : "তথ্য সংরক্ষণ করুন"}
+                </button>
               </div>
             </form>
           </div>
@@ -1097,51 +1103,55 @@ export default function App() {
         <div className="modal-backdrop">
           <div className="modal modal-pop">
             <div className="modal-header">
-              <h3>জরুরি রক্তের অনুরোধ পোস্ট করুন</h3>
+              <h3>{lang === "en" ? "Post Emergency Blood Request" : "জরুরি রক্তের অনুরোধ পোস্ট করুন"}</h3>
               <button className="close-btn" onClick={() => setShowRequestModal(false)}>&times;</button>
             </div>
             <form className="form-grid" onSubmit={submitRequest}>
               <div className="field">
-                <label>রোগীর নাম *</label>
+                <label>{lang === "en" ? "Patient Name *" : "রোগীর নাম *"}</label>
                 <input className="input" required value={requestForm.patient} onChange={(e) => setRequestForm({ ...requestForm, patient: e.target.value })} />
               </div>
               <div className="field">
-                <label>প্রয়োজনীয় রক্তের গ্রুপ *</label>
+                <label>{lang === "en" ? "Required Blood Group *" : "প্রয়োজনীয় রক্তের গ্রুপ *"}</label>
                 <select className="select" required value={requestForm.blood_group} onChange={(e) => setRequestForm({ ...requestForm, blood_group: e.target.value })}>
-                  <option value="">নির্বাচন করুন</option>
+                  <option value="">{lang === "en" ? "Select" : "নির্বাচন করুন"}</option>
                   {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
                 </select>
               </div>
               <div className="field">
-                <label>কত ব্যাগ প্রয়োজন *</label>
+                <label>{lang === "en" ? "Bags Needed *" : "কত ব্যাগ প্রয়োজন *"}</label>
                 <input type="number" min="1" max="20" className="input" required value={requestForm.bags} onChange={(e) => setRequestForm({ ...requestForm, bags: Number(e.target.value) })} />
               </div>
               <div className="field">
-                <label>কবে প্রয়োজন *</label>
+                <label>{lang === "en" ? "Needed Date *" : "কবে প্রয়োজন *"}</label>
                 <input type="date" className="input" required value={requestForm.needed_date} onChange={(e) => setRequestForm({ ...requestForm, needed_date: e.target.value })} />
               </div>
               <div className="field full">
-                <label>হাসপাতাল / ঠিকানা *</label>
+                <label>{lang === "en" ? "Hospital / Address *" : "হাসপাতাল / ঠিকানা *"}</label>
                 <input className="input" required value={requestForm.hospital} onChange={(e) => setRequestForm({ ...requestForm, hospital: e.target.value })} />
               </div>
               <div className="field">
-                <label>যোগাযোগের ফোন নম্বর *</label>
+                <label>{lang === "en" ? "Contact Phone Number *" : "যোগাযোগের ফোন নম্বর *"}</label>
                 <input className="input" required value={requestForm.phone} onChange={(e) => setRequestForm({ ...requestForm, phone: e.target.value })} />
               </div>
               <div className="field">
-                <label>জেলা (বাংলাদেশ) *</label>
+                <label>{lang === "en" ? "District (Bangladesh) *" : "জেলা (বাংলাদেশ) *"}</label>
                 <select className="select" required value={requestForm.district} onChange={(e) => setRequestForm({ ...requestForm, district: e.target.value })}>
-                  <option value="">জেলা নির্বাচন করুন</option>
+                  <option value="">{lang === "en" ? "Select district" : "জেলা নির্বাচন করুন"}</option>
                   {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div className="field full">
-                <label>বিস্তারিত তথ্য (ঐচ্ছিক)</label>
+                <label>{lang === "en" ? "Details (optional)" : "বিস্তারিত তথ্য (ঐচ্ছিক)"}</label>
                 <textarea className="input" rows="2" value={requestForm.note} onChange={(e) => setRequestForm({ ...requestForm, note: e.target.value })} />
               </div>
               <div className="modal-actions full">
-                <button type="button" className="btn btn-ghost" onClick={() => setShowRequestModal(false)}>বাতিল</button>
-                <button type="submit" className="btn btn-danger">অনুরোধ পোস্ট করুন</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setShowRequestModal(false)}>
+                  {lang === "en" ? "Cancel" : "বাতিল"}
+                </button>
+                <button type="submit" className="btn btn-danger">
+                  {lang === "en" ? "Post Request" : "অনুরোধ পোস্ট করুন"}
+                </button>
               </div>
             </form>
           </div>
