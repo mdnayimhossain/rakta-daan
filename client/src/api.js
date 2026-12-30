@@ -3,8 +3,12 @@ const REQUESTS_KEY = "raktadaan_requests_store";
 const USERS_KEY = "raktadaan_users_store";
 const TOKEN_KEY = "raktadaan_auth_token";
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
+const SUPABASE_URL = (
+  import.meta.env.VITE_SUPABASE_URL || "https://ubddlymvauhahzwzabff.supabase.co"
+).replace(/\/+$/, "");
+const SUPABASE_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZGRseW12YXVoYWh6d3phYmZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MzAzMzIsImV4cCI6MjExNDIwNjMzMn0.ymUy75KRe8kTLUh1poj40VcSwycfk76O1l5mEDvWejU";
 const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 function sbHeaders(extra = {}) {
