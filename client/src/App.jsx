@@ -888,7 +888,11 @@ export default function App() {
         <div className="modal-backdrop">
           <div className="modal modal-sm modal-pop">
             <div className="modal-header">
-              <h3>{authModal === "signup" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}</h3>
+              <h3>
+                {authModal === "signup"
+                  ? lang === "en" ? "Create New Account" : "নতুন অ্যাকাউন্ট তৈরি করুন"
+                  : lang === "en" ? "Log In" : "লগইন করুন"}
+              </h3>
               <button className="close-btn" onClick={() => setAuthModal(null)}>&times;</button>
             </div>
             <div className="auth-tabs">
@@ -897,57 +901,79 @@ export default function App() {
                 className={`tab-btn ${authModal === "login" ? "active" : ""}`}
                 onClick={() => setAuthModal("login")}
               >
-                লগইন
+                {t.login}
               </button>
               <button
                 type="button"
                 className={`tab-btn ${authModal === "signup" ? "active" : ""}`}
                 onClick={() => setAuthModal("signup")}
               >
-                সাইন আপ
+                {t.signup}
               </button>
             </div>
             <form className="form-grid" onSubmit={handleAuthSubmit}>
               {authModal === "signup" && (
                 <>
                   <div className="field full">
-                    <label>পূর্ণ নাম *</label>
-                    <input className="input" required value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} placeholder="আপনার নাম লিখুন" />
+                    <label>{lang === "en" ? "Full Name *" : "পূর্ণ নাম *"}</label>
+                    <input
+                      className="input"
+                      required
+                      value={authForm.name}
+                      onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                      placeholder={lang === "en" ? "Enter your full name" : "আপনার নাম লিখুন"}
+                    />
                   </div>
                   <div className="field">
-                    <label>রক্তের গ্রুপ *</label>
+                    <label>{lang === "en" ? "Blood Group *" : "রক্তের গ্রুপ *"}</label>
                     <select className="select" required value={authForm.blood_group} onChange={(e) => setAuthForm({ ...authForm, blood_group: e.target.value })}>
-                      <option value="">নির্বাচন করুন</option>
+                      <option value="">{lang === "en" ? "Select" : "নির্বাচন করুন"}</option>
                       {BLOOD_GROUPS.map((bg) => <option key={bg} value={bg}>{bg}</option>)}
                     </select>
                   </div>
                   <div className="field">
-                    <label>জেলা (বাংলাদেশ) *</label>
+                    <label>{lang === "en" ? "District (Bangladesh) *" : "জেলা (বাংলাদেশ) *"}</label>
                     <select className="select" required value={authForm.district} onChange={(e) => setAuthForm({ ...authForm, district: e.target.value })}>
-                      <option value="">জেলা নির্বাচন করুন</option>
+                      <option value="">{lang === "en" ? "Select district" : "জেলা নির্বাচন করুন"}</option>
                       {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
                     </select>
                   </div>
                 </>
               )}
               <div className="field full">
-                <label>{authModal === "signup" ? "ফোন নম্বর *" : "ফোন নম্বর বা অ্যাডমিন ইমেইল *"}</label>
+                <label>
+                  {authModal === "signup"
+                    ? lang === "en" ? "Phone Number *" : "ফোন নম্বর *"
+                    : lang === "en" ? "Phone Number or Admin Email *" : "ফোন নম্বর বা অ্যাডমিন ইমেইল *"}
+                </label>
                 <input
                   className="input"
                   required
                   value={authForm.phone}
                   onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                  placeholder={authModal === "signup" ? "01XXXXXXXXX" : "01XXXXXXXXX বা ইমেইল"}
+                  placeholder={authModal === "signup" ? "01XXXXXXXXX" : lang === "en" ? "01XXXXXXXXX or email" : "01XXXXXXXXX বা ইমেইল"}
                 />
               </div>
               <div className="field full">
-                <label>পাসওয়ার্ড *</label>
-                <input type="password" className="input" required minLength={6} value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" />
+                <label>{lang === "en" ? "Password *" : "পাসওয়ার্ড *"}</label>
+                <input
+                  type="password"
+                  className="input"
+                  required
+                  minLength={6}
+                  value={authForm.password}
+                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                  placeholder={lang === "en" ? "Minimum 6 characters" : "কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"}
+                />
               </div>
               <div className="modal-actions full">
-                <button type="button" className="btn btn-ghost" onClick={() => setAuthModal(null)}>বাতিল</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setAuthModal(null)}>
+                  {lang === "en" ? "Cancel" : "বাতিল"}
+                </button>
                 <button type="submit" className="btn btn-primary">
-                  {authModal === "signup" ? "সাইন আপ করুন" : "লগইন করুন"}
+                  {authModal === "signup"
+                    ? lang === "en" ? "Sign Up" : "সাইন আপ করুন"
+                    : lang === "en" ? "Log In" : "লগইন করুন"}
                 </button>
               </div>
             </form>
