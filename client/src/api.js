@@ -184,6 +184,58 @@ export async function apiDeleteDonor(id) {
   return { ok: true };
 }
 
+export async function apiUpdateDonor(id, payload) {
+  const cleanPayload = {
+    name: String(payload.name || "").trim(),
+    blood_group: payload.blood_group,
+    phone: String(payload.phone || "").trim(),
+    alt_phone: String(payload.alt_phone || "").trim(),
+    district: String(payload.district || "").trim(),
+    upazila: String(payload.upazila || "").trim(),
+    address: String(payload.address || "").trim(),
+    age: payload.age ? Number(payload.age) : null,
+    weight: payload.weight ? Number(payload.weight) : null,
+    last_date: payload.last_date || "",
+    available: Boolean(payload.available),
+    note: String(payload.note || "").trim(),
+  };
+
+  if (HAS_SUPABASE) {
+    try {
+      const rows = await sbFetch(`donors?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(cleanPayload),
+      });
+      return { ok: true, data: Array.isArray(rows) ? rows[0] : rows };
+    } catch (err) {
+      return { ok: false, error: err.message || "আপডেট করা যায়নি।" };
+    }
+  }
+
+  try {
+    const r = await tryFetchJson(`/api/donors/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cleanPayload),
+    });
+    if (r.ok) return { ok: true, data: r.data };
+  } catch {
+    // fallback
+  }
+  const list = readStore(DONORS_KEY, []);
+  let updated = null;
+  const next = list.map((d) => {
+    if (d.id === id) {
+      updated = { ...d, ...cleanPayload };
+      return updated;
+    }
+    return d;
+  });
+  writeStore(DONORS_KEY, next);
+  return { ok: Boolean(updated), data: updated };
+}
+
 export async function apiGetRequests() {
   if (HAS_SUPABASE) {
     try {

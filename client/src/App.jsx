@@ -12,6 +12,7 @@ import {
   apiGetRequests,
   apiGetUsers,
   apiToggleDonor,
+  apiUpdateDonor,
 } from "./api.js";
 import { BD_DISTRICTS, isValidBdDistrict, isValidBdPhone, isValidRealName } from "./bdData.js";
 
@@ -240,6 +241,7 @@ export default function App() {
   const [availableOnly, setAvailableOnly] = useState(false);
 
   const [showDonorModal, setShowDonorModal] = useState(false);
+  const [editingDonorId, setEditingDonorId] = useState(null);
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [donorForm, setDonorForm] = useState(EMPTY_DONOR);
   const [requestForm, setRequestForm] = useState(EMPTY_REQUEST);
@@ -326,6 +328,7 @@ export default function App() {
   }, [donors, query, group, district, availableOnly]);
 
   function openDonorForm() {
+    setEditingDonorId(null);
     if (user) {
       setDonorForm({
         ...EMPTY_DONOR,
@@ -337,6 +340,25 @@ export default function App() {
     } else {
       setDonorForm(EMPTY_DONOR);
     }
+    setShowDonorModal(true);
+  }
+
+  function openEditDonor(donor) {
+    setEditingDonorId(donor.id);
+    setDonorForm({
+      name: donor.name || "",
+      blood_group: donor.blood_group || "",
+      phone: donor.phone || "",
+      alt_phone: donor.alt_phone || "",
+      district: donor.district || "",
+      upazila: donor.upazila || "",
+      address: donor.address || "",
+      age: donor.age ?? "",
+      weight: donor.weight ?? "",
+      last_date: donor.last_date || "",
+      available: Boolean(donor.available),
+      note: donor.note || "",
+    });
     setShowDonorModal(true);
   }
 
@@ -406,19 +428,27 @@ export default function App() {
       notify("শুধু বাংলাদেশের ৬৪টি জেলার যেকোনো একটি নির্বাচন করুন।");
       return;
     }
-    const result = await apiCreateDonor(donorForm);
+    const result = editingDonorId
+      ? await apiUpdateDonor(editingDonorId, donorForm)
+      : await apiCreateDonor(donorForm);
     if (!result.ok) {
       notify(result.error || "সংরক্ষণ করা যায়নি।");
       return;
     }
-    setDonors((prev) => [result.data, ...prev]);
+    if (editingDonorId) {
+      setDonors((prev) => prev.map((d) => (d.id === editingDonorId ? result.data : d)));
+    } else {
+      setDonors((prev) => [result.data, ...prev]);
+    }
+    const wasEditing = Boolean(editingDonorId);
+    setEditingDonorId(null);
     setDonorForm(EMPTY_DONOR);
     setQuery("");
     setGroup("ALL");
     setDistrict("ALL");
     setAvailableOnly(false);
     setShowDonorModal(false);
-    notify("রক্তদাতার তথ্য সফলভাবে সংরক্ষিত হয়েছে!");
+    notify(wasEditing ? (lang === "en" ? "Donor updated!" : "রক্তদাতার তথ্য আপডেট হয়েছে!") : (lang === "en" ? "Donor saved!" : "রক্তদাতার তথ্য সফলভাবে সংরক্ষিত হয়েছে!"));
     document.getElementById("donors")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -734,6 +764,9 @@ export default function App() {
                     <button className="btn btn-outline btn-sm" onClick={() => copyPhone(d.phone)}>{t.copyPhone}</button>
                     {canManage(d) && (
                       <>
+                        <button className="btn btn-outline btn-sm" onClick={() => openEditDonor(d)}>
+                          {lang === "en" ? "Edit" : "এডিট"}
+                        </button>
                         <button className="btn btn-ghost btn-sm" onClick={() => toggleDonor(d.id)}>
                           {d.available ? t.markUnavailable : t.markAvailable}
                         </button>
@@ -986,8 +1019,12 @@ export default function App() {
         <div className="modal-backdrop">
           <div className="modal modal-pop">
             <div className="modal-header">
-              <h3>রক্তদাতা হিসেবে নিবন্ধন করুন</h3>
-              <button className="close-btn" onClick={() => setShowDonorModal(false)}>&times;</button>
+              <h3>
+                {editingDonorId
+                  ? lang === "en" ? "Edit Donor Information" : "রক্তদাতার তথ্য এডিট করুন"
+                  : lang === "en" ? "Register as a Blood Donor" : "রক্তদাতা হিসেবে নিবন্ধন করুন"}
+              </h3>
+              <button className="close-btn" onClick={() => { setShowDonorModal(false); setEditingDonorId(null); }}>&times;</button>
             </div>
             <form className="form-grid" onSubmit={submitDonor}>
               <div className="field">
