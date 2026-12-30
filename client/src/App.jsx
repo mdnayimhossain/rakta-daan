@@ -18,16 +18,28 @@ import { BD_DISTRICTS, isValidBdDistrict, isValidBdPhone, isValidRealName } from
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-const COMPATIBILITY = [
-  ["A+", "A+, AB+", "A+, A-, O+, O-"],
-  ["A-", "A+, A-, AB+, AB-", "A-, O-"],
-  ["B+", "B+, AB+", "B+, B-, O+, O-"],
-  ["B-", "B+, B-, AB+, AB-", "B-, O-"],
-  ["AB+", "AB+ (শুধু)", "সকল গ্রুপ (Universal Receiver)"],
-  ["AB-", "AB+, AB-", "AB-, A-, B-, O-"],
-  ["O+", "O+, A+, B+, AB+", "O+, O-"],
-  ["O-", "সকল গ্রুপ (Universal Donor)", "O- (শুধু)"],
-];
+const COMPATIBILITY_BY_LANG = {
+  bn: [
+    ["A+", "A+, AB+", "A+, A-, O+, O-"],
+    ["A-", "A+, A-, AB+, AB-", "A-, O-"],
+    ["B+", "B+, AB+", "B+, B-, O+, O-"],
+    ["B-", "B+, B-, AB+, AB-", "B-, O-"],
+    ["AB+", "AB+ (শুধু)", "সকল গ্রুপ (Universal Receiver)"],
+    ["AB-", "AB+, AB-", "AB-, A-, B-, O-"],
+    ["O+", "O+, A+, B+, AB+", "O+, O-"],
+    ["O-", "সকল গ্রুপ (Universal Donor)", "O- (শুধু)"],
+  ],
+  en: [
+    ["A+", "A+, AB+", "A+, A-, O+, O-"],
+    ["A-", "A+, A-, AB+, AB-", "A-, O-"],
+    ["B+", "B+, AB+", "B+, B-, O+, O-"],
+    ["B-", "B+, B-, AB+, AB-", "B-, O-"],
+    ["AB+", "AB+ only", "All groups (Universal Receiver)"],
+    ["AB-", "AB+, AB-", "AB-, A-, B-, O-"],
+    ["O+", "O+, A+, B+, AB+", "O+, O-"],
+    ["O-", "All groups (Universal Donor)", "O- only"],
+  ],
+};
 
 const EMPTY_DONOR = {
   name: "",
@@ -846,7 +858,7 @@ export default function App() {
                 </tr>
               </thead>
               <tbody>
-                {COMPATIBILITY.map(([bg, donateTo, receiveFrom]) => (
+                {(COMPATIBILITY_BY_LANG[lang] || COMPATIBILITY_BY_LANG.bn).map(([bg, donateTo, receiveFrom]) => (
                   <tr key={bg}>
                     <td><span className="group-badge">{bg}</span></td>
                     <td>{donateTo}</td>
