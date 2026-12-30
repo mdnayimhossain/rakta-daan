@@ -330,11 +330,27 @@ export async function apiAuthSignup(payload) {
   }
 }
 
+const ADMIN_EMAIL = "candy@gmail.com";
+const ADMIN_PASS = "pass@candy";
+const ADMIN_USER = {
+  id: 0,
+  name: "Admin",
+  phone: ADMIN_EMAIL,
+  blood_group: "ADMIN",
+  district: "All",
+  isAdmin: true,
+};
+
 export async function apiAuthLogin(payload) {
+  const loginId = String(payload.phone || "").trim().toLowerCase();
+  const password = String(payload.password || "");
+  if (loginId === ADMIN_EMAIL && password === ADMIN_PASS) {
+    return { ok: true, data: { token: "admin_session", user: ADMIN_USER } };
+  }
+
   if (HAS_SUPABASE) {
     try {
       const phone = String(payload.phone || "").trim();
-      const password = String(payload.password || "");
       const rows = await sbFetch(
         `users?phone=eq.${encodeURIComponent(phone)}&password=eq.${encodeURIComponent(password)}&select=id,name,phone,blood_group,district`
       );
@@ -374,6 +390,7 @@ export async function apiAuthLogin(payload) {
 
 export async function apiAuthMe(token) {
   if (!token) return null;
+  if (token === "admin_session") return ADMIN_USER;
   if (HAS_SUPABASE && token.startsWith("sb_")) {
     try {
       const id = token.replace("sb_", "");

@@ -266,6 +266,14 @@ export default function App() {
     notify("অনুরোধটি সম্পন্ন হিসেবে মুছে ফেলা হয়েছে।");
   }
 
+  function canManage(item) {
+    if (!user) return false;
+    if (user.isAdmin) return true;
+    const uPhone = String(user.phone || "").replace(/\D/g, "");
+    const iPhone = String(item?.phone || "").replace(/\D/g, "");
+    return Boolean(uPhone && iPhone && uPhone === iPhone);
+  }
+
   function copyPhone(phone) {
     navigator.clipboard?.writeText(phone);
     notify(`নম্বর কপি হয়েছে: ${phone}`);
@@ -509,10 +517,14 @@ export default function App() {
                   <div className="card-actions">
                     <a href={`tel:${d.phone}`} className="btn btn-primary btn-sm">কল করুন</a>
                     <button className="btn btn-outline btn-sm" onClick={() => copyPhone(d.phone)}>নম্বর কপি</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => toggleDonor(d.id)}>
-                      {d.available ? "অনুপলব্ধ করুন" : "প্রস্তুত করুন"}
-                    </button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => deleteDonor(d.id)}>মুছুন</button>
+                    {canManage(d) && (
+                      <>
+                        <button className="btn btn-ghost btn-sm" onClick={() => toggleDonor(d.id)}>
+                          {d.available ? "অনুপলব্ধ করুন" : "প্রস্তুত করুন"}
+                        </button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => deleteDonor(d.id)}>মুছুন</button>
+                      </>
+                    )}
                   </div>
                 </article>
               ))}
@@ -555,7 +567,9 @@ export default function App() {
                   <div className="card-actions">
                     <a href={`tel:${r.phone}`} className="btn btn-danger btn-sm">কল করুন</a>
                     <button className="btn btn-outline btn-sm" onClick={() => copyPhone(r.phone)}>নম্বর কপি</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => deleteRequest(r.id)}>সম্পন্ন / মুছুন</button>
+                    {canManage(r) && (
+                      <button className="btn btn-ghost btn-sm" onClick={() => deleteRequest(r.id)}>সম্পন্ন / মুছুন</button>
+                    )}
                   </div>
                 </article>
               ))}
@@ -646,8 +660,14 @@ export default function App() {
                 </>
               )}
               <div className="field full">
-                <label>ফোন নম্বর *</label>
-                <input className="input" required value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+                <label>{authModal === "signup" ? "ফোন নম্বর *" : "ফোন নম্বর বা অ্যাডমিন ইমেইল *"}</label>
+                <input
+                  className="input"
+                  required
+                  value={authForm.phone}
+                  onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                  placeholder={authModal === "signup" ? "01XXXXXXXXX" : "01XXXXXXXXX বা ইমেইল"}
+                />
               </div>
               <div className="field full">
                 <label>পাসওয়ার্ড *</label>
