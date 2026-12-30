@@ -26,6 +26,8 @@ const BLOCKED_NAME_PATTERNS = [
   /angela\s*white/i,
   /abell[ae]\s*danger/i,
   /jordi/i,
+  /jordey/i,
+  /sweet[yi]\s*fox/i,
   /brazzers/i,
   /pornhub/i,
   /\bporn\b/i,

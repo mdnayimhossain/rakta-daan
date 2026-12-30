@@ -504,6 +504,11 @@ export default function App() {
       notify("শুধু বাংলাদেশের ৬৪টি জেলার যেকোনো একটি নির্বাচন করুন।");
       return;
     }
+    const today = new Date().toISOString().slice(0, 10);
+    if (requestForm.needed_date && requestForm.needed_date < today) {
+      notify(lang === "en" ? "Needed date cannot be in the past." : "অতীতের তারিখ দেওয়া যাবে না — আজ বা পরের তারিখ দিন।");
+      return;
+    }
     const result = await apiCreateRequest(requestForm);
     if (!result.ok) {
       notify(result.error || "অনুরোধ পোস্ট করা যায়নি।");
