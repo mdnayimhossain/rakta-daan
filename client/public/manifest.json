@@ -1,0 +1,18 @@
+{
+  "name": "রক্তদান — Rakta Daan",
+  "short_name": "রক্তদান",
+  "description": "এক ফোঁটা রক্ত, একটি জীবন — জরুরি রক্তদাতা ও ব্লাড ডিরেক্টরি",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

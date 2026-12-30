@@ -902,33 +902,80 @@ export default function App() {
               <div className="empty-state">{t.noUsers}</div>
             ) : (
               <div className="card-grid fade-up">
-                {adminUsers.map((u, idx) => (
-                  <article key={u.id} className="donor-card">
-                    <div className="card-top">
-                      <div>
-                        <h3 className="card-title">{u.name}</h3>
-                        <span className="status-pill status-available">
-                          {t.thSerial} #{idx + 1}
-                        </span>
+                {adminUsers.map((u, idx) => {
+                  const uDigits = String(u.phone || "").replace(/\D/g, "");
+                  const d = donors.find(
+                    (donor) => String(donor.phone || "").replace(/\D/g, "") === uDigits
+                  );
+                  return (
+                    <article key={u.id} className="donor-card">
+                      <div className="card-top">
+                        <div>
+                          <h3 className="card-title">{d?.name || u.name}</h3>
+                          <span className={`status-pill ${d ? (d.available ? "status-available" : "status-unavailable") : "status-available"}`}>
+                            {t.thSerial} #{idx + 1}{d ? ` • ${d.available ? (lang === "en" ? "Available" : "প্রস্তুত") : (lang === "en" ? "Unavailable" : "অনুপলব্ধ")}` : ""}
+                          </span>
+                        </div>
+                        <span className="group-badge">{d?.blood_group || u.blood_group}</span>
                       </div>
-                      <span className="group-badge">{u.blood_group}</span>
-                    </div>
-                    <ul className="info-list">
-                      <li><strong>{t.phoneLabel}</strong> {u.phone}</li>
-                      <li><strong>{t.districtLabel}</strong> {u.district}</li>
-                      <li>
-                        <strong>{t.thTime}:</strong>{" "}
-                        {u.created_at
-                          ? new Date(u.created_at).toLocaleString(lang === "en" ? "en-US" : "bn-BD")
-                          : "—"}
-                      </li>
-                    </ul>
-                    <div className="card-actions">
-                      <a href={`tel:${u.phone}`} className="btn btn-primary btn-sm">{t.call}</a>
-                      <button className="btn btn-outline btn-sm" onClick={() => copyPhone(u.phone)}>{t.copyPhone}</button>
-                    </div>
-                  </article>
-                ))}
+                      <ul className="info-list">
+                        <li><strong>{t.phoneLabel}</strong> {u.phone}</li>
+                        {d?.alt_phone && <li><strong>{t.altPhoneLabel}</strong> {d.alt_phone}</li>}
+                        <li><strong>{t.districtLabel}</strong> {d?.district || u.district}{d?.upazila ? `, ${d.upazila}` : ""}</li>
+                        {d?.address && <li><strong>{t.addressLabel}</strong> {d.address}</li>}
+                        {(d?.age || d?.weight) && (
+                          <li>
+                            <strong>{t.infoLabel}</strong>{" "}
+                            {d.age ? (lang === "en" ? `Age ${d.age} yrs` : `বয়স ${d.age} বছর`) : ""}
+                            {d.age && d.weight ? " • " : ""}
+                            {d.weight ? (lang === "en" ? `Weight ${d.weight} kg` : `ওজন ${d.weight} কেজি`) : ""}
+                          </li>
+                        )}
+                        {d && (
+                          <li><strong>{t.lastDateLabel}</strong> {d.last_date || t.notMentioned}</li>
+                        )}
+                        {d?.last_date && (() => {
+                          const st = getDonationStatus(d.last_date);
+                          return st.eligible ? (
+                            <li style={{ color: "#15803d", fontWeight: 600 }}>
+                              {lang === "en"
+                                ? `3 months completed (${st.daysAgo} days) — eligible to donate again`
+                                : `৩ মাস পূর্ণ (${st.daysAgo} দিন) — আবার দিতে পারবেন`}
+                            </li>
+                          ) : (
+                            <li style={{ color: "#b45309", fontWeight: 500 }}>
+                              {lang === "en"
+                                ? `Next eligible date: ${st.nextDate} (${Math.max(0, 90 - st.daysAgo)} days left)`
+                                : `পরবর্তী সম্ভাব্য তারিখ: ${st.nextDate} (${Math.max(0, 90 - st.daysAgo)} দিন বাকি)`}
+                            </li>
+                          );
+                        })()}
+                        {d?.note && <li><strong>{t.noteLabel}</strong> {d.note}</li>}
+                        <li>
+                          <strong>{t.thTime}:</strong>{" "}
+                          {u.created_at
+                            ? new Date(u.created_at).toLocaleString(lang === "en" ? "en-US" : "bn-BD")
+                            : "—"}
+                        </li>
+                      </ul>
+                      <div className="card-actions">
+                        <a href={`tel:${u.phone}`} className="btn btn-primary btn-sm">{t.call}</a>
+                        <button className="btn btn-outline btn-sm" onClick={() => copyPhone(u.phone)}>{t.copyPhone}</button>
+                        {d && (
+                          <>
+                            <button className="btn btn-outline btn-sm" onClick={() => openEditDonor(d)}>
+                              {lang === "en" ? "Edit" : "এডিট"}
+                            </button>
+                            <button className="btn btn-ghost btn-sm" onClick={() => toggleDonor(d.id)}>
+                              {d.available ? t.markUnavailable : t.markAvailable}
+                            </button>
+                            <button className="btn btn-ghost btn-sm" onClick={() => deleteDonor(d.id)}>{t.del}</button>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>
