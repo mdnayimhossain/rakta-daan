@@ -1103,7 +1103,9 @@ html[lang="en"] textarea {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1113,8 +1115,9 @@ html[lang="en"] textarea {
 }
 
 .card-actions .btn-sm {
-  padding: 5px 8px;
-  font-size: 12px;
+  padding: 6px 10px;
+  font-size: 12.5px;
   white-space: nowrap;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  text-align: center;
 }
