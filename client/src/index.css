@@ -911,3 +911,163 @@ body {
   margin-bottom: 20px;
   font-size: 14.5px;
 }
+
+/* === Real-World Modern Production Polish === */
+:root {
+  --primary: #dc2626;
+  --primary-dark: #b91c1c;
+  --primary-soft: #fef2f2;
+  --danger: #dc2626;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --bg: #ffffff;
+  --bg-alt: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body {
+  background-color: #f8fafc;
+  background-image: none;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  box-shadow: none;
+  animation: none !important;
+}
+
+.float-anim,
+.pulse-soft {
+  animation: none !important;
+}
+
+.hero {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 64px 0 56px;
+}
+
+.hero::before,
+.hero::after {
+  display: none !important;
+}
+
+.pill {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+}
+
+.hero h1 {
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.hero-sub {
+  color: #475569;
+  font-size: 16.5px;
+}
+
+.hero-card,
+.stat-card {
+  background: #ffffff;
+  backdrop-filter: none;
+  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow);
+}
+
+.stat-card strong {
+  color: #0f172a;
+}
+
+.blood-chip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.blood-chip:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  transform: none;
+}
+
+.section {
+  background: #f8fafc;
+}
+
+.section-alt {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.filter-bar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow);
+}
+
+.donor-card,
+.request-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.donor-card:hover,
+.request-card:hover,
+.stat-card:hover {
+  transform: none;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.request-card {
+  border-left: 4px solid #dc2626;
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.btn-primary,
+.btn-danger {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.compat-table th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  text-transform: none;
+}
+
+.footer {
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+  padding: 24px 0;
+  font-size: 14px;
+}
