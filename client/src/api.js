@@ -419,11 +419,31 @@ export async function apiAuthMe(token) {
 }
 
 export async function apiAuthLogout(token) {
-  if (token && !token.startsWith("local_") && !token.startsWith("sb_")) {
+  if (token && !token.startsWith("local_") && !token.startsWith("sb_") && token !== "admin_session") {
     await fetch("/api/auth/logout", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     }).catch(() => {});
   }
   localStorage.removeItem(TOKEN_KEY);
+}
+
+export async function apiGetUsers() {
+  if (HAS_SUPABASE) {
+    try {
+      return await sbFetch("users?select=id,name,phone,blood_group,district,created_at&order=id.asc");
+    } catch {
+      return [];
+    }
+  }
+  return readStore(USERS_KEY, [])
+    .map(({ id, name, phone, blood_group, district, created_at }) => ({
+      id,
+      name,
+      phone,
+      blood_group,
+      district,
+      created_at: created_at || "",
+    }))
+    .sort((a, b) => a.id - b.id);
 }

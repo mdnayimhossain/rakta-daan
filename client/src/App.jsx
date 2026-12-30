@@ -10,6 +10,7 @@ import {
   apiDeleteRequest,
   apiGetDonors,
   apiGetRequests,
+  apiGetUsers,
   apiToggleDonor,
 } from "./api.js";
 
@@ -69,6 +70,7 @@ function getDonationStatus(lastDate) {
 export default function App() {
   const [donors, setDonors] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
 
@@ -122,6 +124,14 @@ export default function App() {
     loadAll();
     restoreSession();
   }, []);
+
+  useEffect(() => {
+    if (user?.isAdmin) {
+      apiGetUsers().then((list) => setAdminUsers(Array.isArray(list) ? list : []));
+    } else {
+      setAdminUsers([]);
+    }
+  }, [user]);
 
   const eligibleReminders = useMemo(() => {
     return donors.filter((d) => {
@@ -608,6 +618,55 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {user?.isAdmin && (
+        <section id="admin-panel" className="section section-alt">
+          <div className="container">
+            <div className="section-header fade-up">
+              <div>
+                <h2>🛡️ অ্যাডমিন প্যানেল — নিবন্ধিত ইউজার ({adminUsers.length})</h2>
+                <p>সাইন আপের সিরিয়াল অনুযায়ী সকল ইউজারের সম্পূর্ণ তথ্য</p>
+              </div>
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={() => apiGetUsers().then((list) => setAdminUsers(Array.isArray(list) ? list : []))}
+              >
+                রিফ্রেশ
+              </button>
+            </div>
+            {adminUsers.length === 0 ? (
+              <div className="empty-state">এখনো কোনো ইউজার সাইন আপ করেনি।</div>
+            ) : (
+              <div className="table-wrap fade-up">
+                <table className="compat-table">
+                  <thead>
+                    <tr>
+                      <th>সিরিয়াল</th>
+                      <th>নাম</th>
+                      <th>রক্তের গ্রুপ</th>
+                      <th>ফোন নম্বর</th>
+                      <th>জেলা</th>
+                      <th>সাইন আপ সময়</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {adminUsers.map((u, idx) => (
+                      <tr key={u.id}>
+                        <td><strong>#{idx + 1}</strong></td>
+                        <td>{u.name}</td>
+                        <td><span className="group-badge badge-sm">{u.blood_group}</span></td>
+                        <td><a href={`tel:${u.phone}`}>{u.phone}</a></td>
+                        <td>{u.district}</td>
+                        <td>{u.created_at ? new Date(u.created_at).toLocaleString("bn-BD") : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <footer className="footer">
         <div className="container">
