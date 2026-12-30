@@ -1097,3 +1097,24 @@ html[lang="en"] textarea {
   background: #f1f5f9;
   border-color: #94a3b8;
 }
+
+/* Keep card action buttons cleanly on one line */
+.card-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.card-actions::-webkit-scrollbar {
+  display: none;
+}
+
+.card-actions .btn-sm {
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
