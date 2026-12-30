@@ -331,7 +331,7 @@ export async function apiAuthSignup(payload) {
 }
 
 const ADMIN_EMAIL = "candy@gmail.com";
-const ADMIN_PASS = "pass@candy";
+const ADMIN_PASS = "@candy";
 const ADMIN_USER = {
   id: 0,
   name: "Admin",
