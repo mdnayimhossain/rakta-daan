@@ -13,6 +13,7 @@ import {
   apiGetUsers,
   apiToggleDonor,
 } from "./api.js";
+import { BD_DISTRICTS, isValidBdDistrict, isValidBdPhone, isValidRealName } from "./bdData.js";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -201,6 +202,20 @@ export default function App() {
   async function handleAuthSubmit(e) {
     e.preventDefault();
     const isSignup = authModal === "signup";
+    if (isSignup) {
+      if (!isValidRealName(authForm.name)) {
+        notify("অনুগ্রহ করে আসল পূর্ণ নাম লিখুন (শুধু অক্ষর, কমপক্ষে ৩টি)।");
+        return;
+      }
+      if (!isValidBdPhone(authForm.phone)) {
+        notify("সঠিক বাংলাদেশী ফোন নম্বর দিন (যেমন: 01XXXXXXXXX)।");
+        return;
+      }
+      if (!isValidBdDistrict(authForm.district)) {
+        notify("শুধু বাংলাদেশের ৬৪টি জেলার যেকোনো একটি নির্বাচন করুন।");
+        return;
+      }
+    }
     const result = isSignup
       ? await apiAuthSignup(authForm)
       : await apiAuthLogin({ phone: authForm.phone, password: authForm.password });
@@ -225,6 +240,18 @@ export default function App() {
 
   async function submitDonor(e) {
     e.preventDefault();
+    if (!isValidRealName(donorForm.name)) {
+      notify("অনুগ্রহ করে আসল পূর্ণ নাম লিখুন (শুধু অক্ষর, কমপক্ষে ৩টি)।");
+      return;
+    }
+    if (!isValidBdPhone(donorForm.phone)) {
+      notify("সঠিক বাংলাদেশী ফোন নম্বর দিন (যেমন: 01XXXXXXXXX)।");
+      return;
+    }
+    if (!isValidBdDistrict(donorForm.district)) {
+      notify("শুধু বাংলাদেশের ৬৪টি জেলার যেকোনো একটি নির্বাচন করুন।");
+      return;
+    }
     const result = await apiCreateDonor(donorForm);
     if (!result.ok) {
       notify(result.error || "সংরক্ষণ করা যায়নি।");
@@ -257,6 +284,18 @@ export default function App() {
 
   async function submitRequest(e) {
     e.preventDefault();
+    if (!isValidRealName(requestForm.patient)) {
+      notify("রোগীর আসল নাম লিখুন (শুধু অক্ষর, কমপক্ষে ৩টি)।");
+      return;
+    }
+    if (!isValidBdPhone(requestForm.phone)) {
+      notify("সঠিক বাংলাদেশী ফোন নম্বর দিন (যেমন: 01XXXXXXXXX)।");
+      return;
+    }
+    if (!isValidBdDistrict(requestForm.district)) {
+      notify("শুধু বাংলাদেশের ৬৪টি জেলার যেকোনো একটি নির্বাচন করুন।");
+      return;
+    }
     const result = await apiCreateRequest(requestForm);
     if (!result.ok) {
       notify(result.error || "অনুরোধ পোস্ট করা যায়নি।");
@@ -714,8 +753,11 @@ export default function App() {
                     </select>
                   </div>
                   <div className="field">
-                    <label>জেলা *</label>
-                    <input className="input" required value={authForm.district} onChange={(e) => setAuthForm({ ...authForm, district: e.target.value })} placeholder="যেমন: ঢাকা" />
+                    <label>জেলা (বাংলাদেশ) *</label>
+                    <select className="select" required value={authForm.district} onChange={(e) => setAuthForm({ ...authForm, district: e.target.value })}>
+                      <option value="">জেলা নির্বাচন করুন</option>
+                      {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
                   </div>
                 </>
               )}
@@ -773,8 +815,11 @@ export default function App() {
                 <input className="input" value={donorForm.alt_phone} onChange={(e) => setDonorForm({ ...donorForm, alt_phone: e.target.value })} placeholder="ঐচ্ছিক" />
               </div>
               <div className="field">
-                <label>জেলা *</label>
-                <input className="input" required value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value })} placeholder="যেমন: ঢাকা" />
+                <label>জেলা (বাংলাদেশ) *</label>
+                <select className="select" required value={donorForm.district} onChange={(e) => setDonorForm({ ...donorForm, district: e.target.value })}>
+                  <option value="">জেলা নির্বাচন করুন</option>
+                  {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
               </div>
               <div className="field">
                 <label>থানা / উপজেলা</label>
@@ -852,8 +897,11 @@ export default function App() {
                 <input className="input" required value={requestForm.phone} onChange={(e) => setRequestForm({ ...requestForm, phone: e.target.value })} />
               </div>
               <div className="field">
-                <label>জেলা *</label>
-                <input className="input" required value={requestForm.district} onChange={(e) => setRequestForm({ ...requestForm, district: e.target.value })} />
+                <label>জেলা (বাংলাদেশ) *</label>
+                <select className="select" required value={requestForm.district} onChange={(e) => setRequestForm({ ...requestForm, district: e.target.value })}>
+                  <option value="">জেলা নির্বাচন করুন</option>
+                  {BD_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
               </div>
               <div className="field full">
                 <label>বিস্তারিত তথ্য (ঐচ্ছিক)</label>
