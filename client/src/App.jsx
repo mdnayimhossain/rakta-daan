@@ -1,4 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  apiAuthLogin,
+  apiAuthLogout,
+  apiAuthMe,
+  apiAuthSignup,
+  apiCreateDonor,
+  apiCreateRequest,
+  apiDeleteDonor,
+  apiDeleteRequest,
+  apiGetDonors,
+  apiGetRequests,
+  apiToggleDonor,
+} from "./api.js";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -86,11 +99,9 @@ export default function App() {
 
   async function loadAll() {
     try {
-      const [dRes, rRes] = await Promise.all([fetch("/api/donors"), fetch("/api/requests")]);
-      setDonors(await dRes.json());
-      setRequests(await rRes.json());
-    } catch {
-      notify("তথ্য লোড করা যাচ্ছে না, অনুগ্রহ করে আবার চেষ্টা করুন।");
+      const [donorsData, requestsData] = await Promise.all([apiGetDonors(), apiGetRequests()]);
+      setDonors(donorsData);
+      setRequests(requestsData);
     } finally {
       setLoading(false);
     }
@@ -99,18 +110,11 @@ export default function App() {
   async function restoreSession() {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
-    try {
-      const res = await fetch("/api/auth/me", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data.user);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
-      }
-    } catch {
-      // ignore
+    const restoredUser = await apiAuthMe(token);
+    if (restoredUser) {
+      setUser(restoredUser);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
     }
   }
 
@@ -187,55 +191,36 @@ export default function App() {
   async function handleAuthSubmit(e) {
     e.preventDefault();
     const isSignup = authModal === "signup";
-    const endpoint = isSignup ? "/api/auth/signup" : "/api/auth/login";
-    const payload = isSignup
-      ? authForm
-      : { phone: authForm.phone, password: authForm.password };
+    const result = isSignup
+      ? await apiAuthSignup(authForm)
+      : await apiAuthLogin({ phone: authForm.phone, password: authForm.password });
 
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      notify(data.error || "সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+    if (!result.ok) {
+      notify(result.error || "সমস্যা হয়েছে, আবার চেষ্টা করুন।");
       return;
     }
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setUser(data.user);
+    localStorage.setItem(TOKEN_KEY, result.data.token);
+    setUser(result.data.user);
     setAuthModal(null);
     setAuthForm({ name: "", phone: "", blood_group: "", district: "", password: "" });
-    notify(isSignup ? `স্বাগতম, ${data.user.name}! অ্যাকাউন্ট তৈরি হয়েছে।` : `স্বাগতম, ${data.user.name}! লগইন সফল হয়েছে।`);
+    notify(isSignup ? `স্বাগতম, ${result.data.user.name}! অ্যাকাউন্ট তৈরি হয়েছে।` : `স্বাগতম, ${result.data.user.name}! লগইন সফল হয়েছে।`);
   }
 
   async function handleLogout() {
     const token = localStorage.getItem(TOKEN_KEY);
-    if (token) {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
-    }
-    localStorage.removeItem(TOKEN_KEY);
+    await apiAuthLogout(token);
     setUser(null);
     notify("সফলভাবে লগআউট হয়েছেন।");
   }
 
   async function submitDonor(e) {
     e.preventDefault();
-    const res = await fetch("/api/donors", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(donorForm),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      notify(err.error || "সংরক্ষণ করা যায়নি।");
+    const result = await apiCreateDonor(donorForm);
+    if (!result.ok) {
+      notify(result.error || "সংরক্ষণ করা যায়নি।");
       return;
     }
-    const created = await res.json();
-    setDonors((prev) => [created, ...prev]);
+    setDonors((prev) => [result.data, ...prev]);
     setDonorForm(EMPTY_DONOR);
     setQuery("");
     setGroup("ALL");
@@ -247,34 +232,27 @@ export default function App() {
   }
 
   async function toggleDonor(id) {
-    const res = await fetch(`/api/donors/${id}/toggle`, { method: "PATCH" });
-    if (!res.ok) return;
-    const updated = await res.json();
-    setDonors((prev) => prev.map((d) => (d.id === id ? updated : d)));
+    const result = await apiToggleDonor(id);
+    if (!result.ok || !result.data) return;
+    setDonors((prev) => prev.map((d) => (d.id === id ? result.data : d)));
     notify("অবস্থা আপডেট হয়েছে।");
   }
 
   async function deleteDonor(id) {
-    const res = await fetch(`/api/donors/${id}`, { method: "DELETE" });
-    if (!res.ok) return;
+    const result = await apiDeleteDonor(id);
+    if (!result.ok) return;
     setDonors((prev) => prev.filter((d) => d.id !== id));
     notify("রক্তদাতার তথ্য মুছে ফেলা হয়েছে।");
   }
 
   async function submitRequest(e) {
     e.preventDefault();
-    const res = await fetch("/api/requests", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestForm),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      notify(err.error || "অনুরোধ পোস্ট করা যায়নি।");
+    const result = await apiCreateRequest(requestForm);
+    if (!result.ok) {
+      notify(result.error || "অনুরোধ পোস্ট করা যায়নি।");
       return;
     }
-    const created = await res.json();
-    setRequests((prev) => [created, ...prev]);
+    setRequests((prev) => [result.data, ...prev]);
     setRequestForm(EMPTY_REQUEST);
     setShowRequestModal(false);
     notify("জরুরি রক্তের অনুরোধ পোস্ট করা হয়েছে!");
@@ -282,8 +260,8 @@ export default function App() {
   }
 
   async function deleteRequest(id) {
-    const res = await fetch(`/api/requests/${id}`, { method: "DELETE" });
-    if (!res.ok) return;
+    const result = await apiDeleteRequest(id);
+    if (!result.ok) return;
     setRequests((prev) => prev.filter((r) => r.id !== id));
     notify("অনুরোধটি সম্পন্ন হিসেবে মুছে ফেলা হয়েছে।");
   }
