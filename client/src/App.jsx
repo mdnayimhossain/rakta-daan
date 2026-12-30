@@ -617,7 +617,7 @@ export default function App() {
 
       {/* Auth Modal (Login / Sign Up) */}
       {authModal && (
-        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setAuthModal(null)}>
+        <div className="modal-backdrop">
           <div className="modal modal-sm modal-pop">
             <div className="modal-header">
               <h3>{authModal === "signup" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}</h3>
@@ -686,7 +686,7 @@ export default function App() {
 
       {/* Donor Registration Modal */}
       {showDonorModal && (
-        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setShowDonorModal(false)}>
+        <div className="modal-backdrop">
           <div className="modal modal-pop">
             <div className="modal-header">
               <h3>রক্তদাতা হিসেবে নিবন্ধন করুন</h3>
@@ -757,7 +757,7 @@ export default function App() {
 
       {/* Emergency Request Modal */}
       {showRequestModal && (
-        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setShowRequestModal(false)}>
+        <div className="modal-backdrop">
           <div className="modal modal-pop">
             <div className="modal-header">
               <h3>জরুরি রক্তের অনুরোধ পোস্ট করুন</h3>
