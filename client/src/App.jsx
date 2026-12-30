@@ -423,7 +423,19 @@ export default function App() {
     const token = localStorage.getItem(TOKEN_KEY);
     await apiAuthLogout(token);
     setUser(null);
-    notify("সফলভাবে লগআউট হয়েছেন।");
+    setQuery("");
+    setGroup("ALL");
+    setDistrict("ALL");
+    setAvailableOnly(false);
+    setAuthModal(null);
+    setShowDonorModal(false);
+    setShowRequestModal(false);
+    setEditingDonorId(null);
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    notify(lang === "en" ? "Logged out successfully." : "সফলভাবে লগআউট হয়েছেন।");
   }
 
   async function submitDonor(e) {
