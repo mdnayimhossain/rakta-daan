@@ -611,7 +611,7 @@ export default function App() {
 
       <footer className="footer">
         <div className="container">
-          <p>🩸 <strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন</p>
+          <p>🩸 <strong>রক্তদান</strong> — এক ফোঁটা রক্ত, একটি জীবন • © MD. Nayim Hossain</p>
         </div>
       </footer>
 
